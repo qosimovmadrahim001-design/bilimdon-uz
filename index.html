@@ -422,6 +422,16 @@ home=function(){
   prevHome();
   app.querySelector("h1").insertAdjacentHTML("afterend",'<p style="margin:0;font-weight:700;color:var(--main)">Qosimov Madrahim tarafından tıpçılar için özel olarak hazırlanmıştır</p>');
 };
+  const realStart=start;
+start=function(s){
+  const d=document.createElement("div");
+  d.style.cssText="position:fixed;inset:0;background:#fff;z-index:99;overflow:hidden;display:flex;align-items:center";
+  const beat="h60l10-10 10 10h20l10-40 14 70 10-30h20q15-24 30 0h16";
+  d.innerHTML=`<svg viewBox="0 0 800 100" preserveAspectRatio="none" style="width:200%;height:180px;flex:none;stroke:#e0203a;stroke-width:3;fill:none"><path vector-effect="non-scaling-stroke" d="M0 50${beat.repeat(4)}"/></svg>`;
+  document.body.append(d);
+  d.firstChild.animate([{transform:"translateX(0)"},{transform:"translateX(-50%)"}],{duration:1800,easing:"linear",fill:"forwards"});
+  setTimeout(()=>{d.remove();realStart(s)},1800);
+};
 const p=tg?.initDataUnsafe?.start_param;
 p&&/^[a-z0-9]+$/.test(p)?start("b_"+p):home();
 </script></body></html>
