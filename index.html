@@ -2,253 +2,447 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BILIMDON_UZ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BILIMDON_UZ — Akademik Platforma</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
-    :root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#22c55e;--accent2:#38bdf8;--danger:#ef4444}
-    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:16px}
-    .app{max-width:540px;margin:0 auto}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
-    .badge{background:var(--card);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}
-    .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
-    h1{margin:0 0 6px;font-size:22px} p{margin:0;color:var(--muted);font-size:14px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    button{width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;background:#334155;color:var(--text)}
-    button.primary{background:var(--accent);color:#052e16}
-    button.secondary{background:var(--accent2);color:#082f49}
-    button.active{outline:2px solid var(--accent2)}
-    button.ok{background:var(--accent);color:#052e16}
-    button.bad{background:var(--danger);color:#fff}
-    .row{display:flex;gap:8px;margin-top:10px}
-    .bar{height:8px;background:#334155;border-radius:999px;overflow:hidden;margin:10px 0}
-    .bar>div{height:100%;background:var(--accent2);transition:width .25s}
+    :root{
+      --bg:#090d16;--surface:#0f172a;--surface-2:#131c31;--border:rgba(148,163,184,.16);
+      --text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--accent-2:#6366f1;
+      --ok:#10b981;--bad:#f43f5e;--warn:#f59e0b;--r:14px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;
+      background:
+        radial-gradient(900px 420px at 80% -10%, rgba(56,189,248,.14), transparent 60%),
+        radial-gradient(700px 380px at 10% 0%, rgba(99,102,241,.14), transparent 60%),
+        var(--bg);
+      color:var(--text);min-height:100dvh;padding:14px 14px 86px;
+    }
+    .wrap{max-width:680px;margin:0 auto}
+    .mono{font-family:'JetBrains Mono',monospace}
+    .topbar{
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);
+      background:rgba(15,23,42,.75);backdrop-filter:blur(12px);margin-bottom:14px;
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#04101f;font-weight:800;
+    }
+    .brand-title{font-weight:700;font-size:14px;letter-spacing:.02em}
+    .brand-sub{font-size:11px;color:var(--muted)}
+    .pill{
+      font-size:12px;padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);background:var(--surface-2);color:var(--text);white-space:nowrap;
+    }
+    .panel{
+      border:1px solid var(--border);border-radius:18px;padding:18px;
+      background:linear-gradient(180deg,rgba(19,28,49,.9),rgba(15,23,42,.92));
+      box-shadow:0 20px 50px rgba(0,0,0,.35);margin-bottom:12px;
+    }
+    .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:600}
+    h1{margin:6px 0 6px;font-size:22px;line-height:1.25;letter-spacing:-.02em}
+    .lead{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+    .section-lbl{font-size:12px;color:var(--muted);margin:16px 0 8px;font-weight:600;display:flex;justify-content:space-between}
+    .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .mode-btn{
+      text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--border);
+      background:var(--surface);color:var(--text);cursor:pointer;transition:.15s;
+    }
+    .mode-btn strong{display:block;font-size:13px}
+    .mode-btn span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+    .mode-btn.active{border-color:var(--accent);background:rgba(56,189,248,.12)}
+    .fac-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    @media (max-width:520px){.fac-grid{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+    .fac-card{
+      text-align:left;padding:12px;border-radius:12px;border:1px solid var(--border);
+      background:var(--surface);color:var(--text);cursor:pointer;transition:.15s;
+    }
+    .fac-card .row1{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13.5px}
+    .fac-card .meta{font-size:11px;color:var(--muted);margin-top:4px}
+    .fac-card.active{border-color:var(--accent-2);background:rgba(99,102,241,.14)}
+    .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);padding:4px;border-radius:12px;border:1px solid var(--border)}
+    .seg button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px;font-weight:600;font-size:12.5px;cursor:pointer}
+    .seg button.active{background:var(--surface-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+    .cta{
+      width:100%;margin-top:16px;padding:13px 16px;border-radius:13px;border:0;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:#04101f;font-weight:700;font-size:14.5px;cursor:pointer;
+    }
+    .progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .bar{flex:1;height:6px;background:rgba(148,163,184,.18);border-radius:999px;overflow:hidden}
+    .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+    .q-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .tag{font-size:11px;padding:4px 9px;border-radius:8px;background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.25)}
+    .q-text{font-size:17px;line-height:1.45;font-weight:600;margin:0 0 14px}
+    .opts{display:grid;gap:8px}
+    .opt{
+      display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+      padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+      background:var(--surface);color:var(--text);font-size:14px;cursor:pointer;transition:.14s;
+    }
+    .opt .key{
+      width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+      background:var(--surface-2);border:1px solid var(--border);font-size:12px;flex-shrink:0;
+    }
+    .opt.ok{border-color:var(--ok);background:rgba(16,185,129,.14)}
+    .opt.bad{border-color:var(--bad);background:rgba(244,63,94,.14)}
+    .explain{
+      margin-top:12px;padding:12px 14px;border-radius:12px;
+      border:1px solid rgba(56,189,248,.28);background:rgba(15,23,42,.85);
+      font-size:13px;line-height:1.5;color:#cbd5e1;
+    }
+    .actions{display:flex;gap:8px;margin-top:12px}
+    .btn{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:600;font-size:13px;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#04101f;border:0}
+    .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .kpi{padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+    .kpi .v{font-size:19px;font-weight:700}
+    .kpi .l{font-size:11px;color:var(--muted);margin-top:2px}
+    .codebox{font-size:11.5px;padding:10px;border-radius:10px;border:1px dashed var(--border);background:var(--bg);word-break:break-all;color:#cbd5e1}
+    .nav{
+      position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+      background:rgba(9,13,22,.88);backdrop-filter:blur(14px);border-top:1px solid var(--border);
+    }
+    .nav-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .nav button{border:0;background:transparent;color:var(--muted);padding:7px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+    .nav button.active{background:var(--surface-2);color:var(--text)}
     .hide{display:none}
-    .muted{color:var(--muted);font-size:13px}
-    .share{word-break:break-all;background:#0f172a;padding:10px;border-radius:10px;font-size:12px;margin-top:8px}
   </style>
 </head>
 <body>
-<div class="app">
-  <div class="top">
-    <div class="badge" id="userBadge">Mehmon</div>
-    <div class="badge" id="bestBadge">Rekord: 0</div>
-  </div>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div>
+        <div class="brand-title">BILIMDON_UZ</div>
+        <div class="brand-sub" id="userSub">Akademik viktorina</div>
+      </div>
+    </div>
+    <div class="pill mono" id="ratingPill">ELO 1200</div>
+  </header>
 
-  <div class="card" id="menuScreen">
-    <h1>BILIMDON_UZ</h1>
-    <p>Kategoriya, daraja va bellashuv rejimini tanlang.</p>
+  <section class="panel" id="viewHome">
+    <div class="kicker">Kafedra va kollokvium rejimi</div>
+    <h1>Universitet darajasidagi intellektual sinov</h1>
+    <p class="lead">Tahliliy savollar, vaqt koeffitsiyenti, har bir javob uchun ilmiy izoh va 1v1 bellashuv havolasi.</p>
 
-    <div class="row" style="margin-top:12px">
-      <button class="active" data-mode="classic">10 savol</button>
-      <button data-mode="daily">Kunlik</button>
-      <button data-mode="duel" id="duelBtn">1v1 Bellashuv</button>
+    <div class="section-lbl"><span>Format</span><span class="mono" id="modeHint">Kollokvium · 6 savol</span></div>
+    <div class="modes">
+      <button class="mode-btn active" data-mode="colloquium"><strong>Kollokvium</strong><span>6 savol · izohli</span></button>
+      <button class="mode-btn" data-mode="exam"><strong>Imtihon</strong><span>10 savol · qat’iy</span></button>
+      <button class="mode-btn" data-mode="duel"><strong>1v1 Duel</strong><span>Havola bilan chaqiruv</span></button>
     </div>
 
-    <div class="grid" id="catGrid"></div>
+    <div class="section-lbl"><span>Fakultet / Yo‘nalish</span><span id="facCount">5 yo‘nalish</span></div>
+    <div class="fac-grid" id="facGrid"></div>
 
-    <div class="row">
-      <button data-diff="easy">Oson</button>
-      <button class="active" data-diff="medium">O‘rta</button>
-      <button data-diff="hard">Qiyin</button>
+    <div class="section-lbl"><span>Murakkablik darajasi</span></div>
+    <div class="seg" id="diffSeg">
+      <button data-diff="bachelor">Bakalavr</button>
+      <button class="active" data-diff="master">Magistratura</button>
+      <button data-diff="olympiad">Olimpiada</button>
     </div>
 
-    <div class="row" style="margin-top:14px">
-      <button class="primary" id="startBtn">Boshlash</button>
-    </div>
-    <p class="muted" id="duelInfo" style="margin-top:8px"></p>
-  </div>
+    <p class="lead" id="duelBanner" style="margin-top:10px;color:var(--accent)"></p>
+    <button class="cta" id="startBtn">Sessiyani boshlash</button>
+  </section>
 
-  <div class="card hide" id="gameScreen">
-    <div class="top" style="margin-bottom:4px">
-      <span class="badge" id="qCounter">1 / 5</span>
-      <span class="badge" id="timerBadge">15s</span>
-      <span class="badge" id="scoreBadge">Ball: 0</span>
+  <section class="panel hide" id="viewQuiz">
+    <div class="progress-wrap">
+      <span class="pill mono" id="qIndex">1/6</span>
+      <div class="bar"><i id="qBar" style="width:0%"></i></div>
+      <span class="pill mono" id="qTimer">25s</span>
     </div>
-    <div class="bar"><div id="timeBar" style="width:100%"></div></div>
-    <h2 id="qText" style="font-size:18px;margin:8px 0 12px"></h2>
-    <div class="grid" style="grid-template-columns:1fr" id="optsBox"></div>
-    <div class="row">
-      <button id="fiftyBtn">50/50 (1)</button>
-      <button id="quitBtn">Chiqish</button>
+    <div class="q-meta">
+      <span class="tag" id="qFac">Iqtisodiyot</span>
+      <span class="tag" id="qDiff" style="background:rgba(99,102,241,.14);color:#a5b4fc;border-color:rgba(99,102,241,.3)">Magistratura</span>
+      <span class="pill mono" id="qScore">+0 pts</span>
     </div>
-  </div>
+    <p class="q-text" id="qText"></p>
+    <div class="opts" id="qOpts"></div>
+    <div class="explain hide" id="qExplain"></div>
+    <div class="actions">
+      <button class="btn" id="hintBtn">Eliminatsiya (50/50)</button>
+      <button class="btn primary hide" id="nextBtn">Keyingi savol</button>
+      <button class="btn" id="abortBtn">Yakunlash</button>
+    </div>
+  </section>
 
-  <div class="card hide" id="resultScreen">
-    <h2>Natija</h2>
-    <p id="summaryText" style="margin:8px 0"></p>
-    <div class="share" id="challengeBox"></div>
-    <div class="row">
-      <button class="secondary" id="copyBtn">Bellashuv havolasini nusxalash</button>
-      <button class="primary" id="homeBtn">Bosh menyu</button>
+  <section class="panel hide" id="viewResult">
+    <div class="kicker">Sessiya hisoboti</div>
+    <h1 id="resTitle">Natija tayyor</h1>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="v mono" id="kpiAcc">0%</div><div class="l">Aniqlik</div></div>
+      <div class="kpi"><div class="v mono" id="kpiPts">0</div><div class="l">Ball</div></div>
+      <div class="kpi"><div class="v mono" id="kpiAvg">0s</div><div class="l">O‘rtacha vaqt</div></div>
     </div>
-  </div>
+    <p class="lead" id="resDuel"></p>
+    <div class="section-lbl"><span>1v1 Chaqiruv havolasi</span></div>
+    <div class="codebox mono" id="duelLink"></div>
+    <div class="actions">
+      <button class="btn primary" id="copyDuelBtn">Havolani nusxalash</button>
+      <button class="btn" id="retryBtn">Qayta topshirish</button>
+    </div>
+  </section>
+
+  <section class="panel hide" id="viewStats">
+    <div class="kicker">Akademik profil</div>
+    <h1>Tahlil va reyting</h1>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="v mono" id="stElo">1200</div><div class="l">ELO reyting</div></div>
+      <div class="kpi"><div class="v mono" id="stSessions">0</div><div class="l">Sessiyalar</div></div>
+      <div class="kpi"><div class="v mono" id="stBest">0%</div><div class="l">Eng yuqori %</div></div>
+    </div>
+    <p class="lead" id="stWeak">Hozircha zaif yo‘nalish aniqlanmagan — kamida bitta sessiya yakunlang.</p>
+  </section>
 </div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <button class="active" data-tab="home">Sessiya</button>
+    <button data-tab="stats">Tahlil</button>
+    <button data-tab="reset">Tozalash</button>
+  </div>
+</nav>
 
 <script>
 const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) {
+  tg.ready(); tg.expand();
+  if (tg.themeParams?.bg_color) document.body.style.setProperty('--bg', tg.themeParams.bg_color);
+}
 const u = tg?.initDataUnsafe?.user;
-document.getElementById('userBadge').textContent = u ? (u.first_name + (u.username ? ` (@${u.username})` : '')) : 'Mehmon';
+if (u) document.getElementById('userSub').textContent = `${u.first_name} ${u.last_name || ''}`.trim();
 
-const BANK = [
-  {cat:'Tarix', diff:'easy', q:'Amir Temur davlatining poytaxti qaysi shahar bo‘lgan?', opts:['Samarqand','Buxoro','Xiva','Toshkent'], a:0},
-  {cat:'Tarix', diff:'medium', q:'“Boburnoma” asari muallifi kim?', opts:['Alisher Navoiy','Zahiriddin Muhammad Bobur','Ogahiy','Mashrab'], a:1},
-  {cat:'Tarix', diff:'hard', q:'Spitamen qaysi qadimgi viloyatda qo‘zg‘olonga boshchilik qilgan?', opts:['Xorazm','So‘g‘d','Farg‘ona','Marg‘iyona'], a:1},
-  {cat:'Geografiya', diff:'easy', q:'O‘zbekistonning eng uzun daryosi qaysi?', opts:['Chirchiq','Zarafshon','Amudaryo','Sirdaryo'], a:2},
-  {cat:'Geografiya', diff:'medium', q:'Dunyodagi eng chuqur ko‘l qaysi?', opts:['Tanganika','Baykal','Kaspiy','Viktoriya'], a:1},
-  {cat:'Geografiya', diff:'hard', q:'Qaysi davlat ikki qit’ada joylashmagan?', opts:['Turkiya','Misr','Rossiya','Qozog‘iston'], a:3},
-  {cat:'Fan', diff:'easy', q:'Suvning kimyoviy formulasi nima?', opts:['CO2','H2O','NaCl','O2'], a:1},
-  {cat:'Fan', diff:'medium', q:'Yorug‘lik vakuumda taxminan qanday tezlikda tarqaladi?', opts:['300 000 km/s','30 000 km/s','150 000 km/s','3 000 km/s'], a:0},
-  {cat:'Fan', diff:'hard', q:'Inson DNKsida adenin qaysi asos bilan juftlashadi?', opts:['Guanin','Sitozin','Timin','Urasil'], a:2},
-  {cat:'Texnologiya', diff:'easy', q:'HTML nimaning qisqartmasi?', opts:['HyperText Markup Language','High Transfer Mail Link','Home Tool Markup Logic','Hyperlink Text Mode'], a:0},
-  {cat:'Texnologiya', diff:'medium', q:'Git’da o‘zgarishlarni masofaviy repozitoriyga yuborish buyrug‘i?', opts:['git pull','git push','git clone','git status'], a:1},
-  {cat:'Texnologiya', diff:'hard', q:'HTTPS ulanishida sertifikatlar qaysi protokolga tayanadi?', opts:['FTP','TLS/SSL','SMTP','Telnet'], a:1}
+const FACULTIES = [
+  {id:'all', name:'Barcha kafedralar', meta:'Kross-fan'},
+  {id:'econ', name:'Iqtisodiyot & Ekonometrika', meta:'Makro, elastiklik'},
+  {id:'cs', name:'Algoritmlar & Tizimlar', meta:'Murakkablik, tarmoq'},
+  {id:'law', name:'Huquq & Davlat', meta:'Normativ, konstitutsiya'},
+  {id:'hist', name:'Markaziy Osiyo tarixi', meta:'Manbashunoslik'},
+  {id:'bio', name:'Tabiiy fanlar', meta:'Genetika, termodinamika'}
 ];
 
-const CATS = ['Barchasi','Tarix','Geografiya','Fan','Texnologiya'];
-let state = {mode:'classic', cat:'Barchasi', diff:'medium', score:0, idx:0, list:[], timer:null, left:15, fiftyUsed:false, duelTarget:null};
+const BANK = [
+  {fac:'econ', diff:'master', q:'Markaziy bank asosiy stavkani keskin oshirsa, qisqa muddatda qaysi jarayon kuchayadi?', opts:['Kreditlash qimmatlashadi va yalpi talab soviydi','Valyuta kursi avtomatik qadrsizlanadi','Defitsit moliyalashtirish osonlashadi','Ishsizlik nolga tushadi'], a:0, exp:'Yuqori stavka tijorat banklari uchun resursni qimmatlashtiradi, investitsiya va iste’molni tormozlaydi.'},
+  {fac:'econ', diff:'olympiad', q:'Giffen tovarida narx oshganda talabning o‘sishi uchun qaysi shart bajarilishi lozim?', opts:['Daromad effekti manfiy va o‘rnini bosish effektidan ustun bo‘lishi','Elastiklik moduli 1 ga teng bo‘lishi','Qo‘shimcha tovar narxi tushishi','Marjinal foydalilik o‘zgarmasligi'], a:0, exp:'Giffen paradoksi past daromadli iste’molchida salbiy daromad effekti o‘rnini bosish effektini yengganida kuzatiladi.'},
+  {fac:'cs', diff:'bachelor', q:'Tartiblangan massivda binary search’ning eng yomon holatdagi vaqt murakkabligi qanday?', opts:['O(log n)','O(n)','O(n log n)','O(1)'], a:0, exp:'Har qadamda qidiruv sohasi ikkiga bo‘linadi, natijada log2(n) ta solishtirish yetarli.'},
+  {fac:'cs', diff:'master', q:'CAP teoremasiga ko‘ra, tarmoq bo‘linishi (Partition) yuz berganda tizim nimani tanlaydi?', opts:['Consistency yoki Availability','ACID yoki BASE','Latency yoki Throughput','Sharding yoki Replication'], a:0, exp:'Partition sodir bo‘lganda CP (izchillik) yoki AP (mavjudlik) o‘rtasida murosa qilinadi.'},
+  {fac:'law', diff:'bachelor', q:'Normativ-huquqiy hujjatlar ierarxiyasida qaysi hujjat oliy yuridik kuchga ega?', opts:['Konstitutsiya','Vazirlik buyrug‘i','Hokim qarori','Ichki reglament'], a:0, exp:'Konstitutsiya barcha qonun va qonunosti hujjatlardan ustun turadi.'},
+  {fac:'law', diff:'master', q:'“Nulla poena sine lege” tamoyili jinoyat huquqida nimani anglatadi?', opts:['Qonunda ko‘rsatilmagan qilmish uchun jazo tayinlanmasligi','Dalillar erkin baholanishi','Apellyatsiya muddati cheklanmasligi','Aybsizlik prezumpsiyasi bekor qilinishi'], a:0, exp:'“Qonunsiz jazo yo‘q” prinsipi huquqiy aniqlik va keyingi kuchga ega qonunni qo‘llamaslikni ta’minlaydi.'},
+  {fac:'hist', diff:'master', q:'IX–XII asrlar “Islom Renessansi” davrida ilmiy markazlarning rivojlanishiga eng bevosita turtki bergan omil?', opts:['Bayt ul-Hikma tarjima maktabi va qog‘oz ishlab chiqarish','Dengiz mustamlakachiligi','Temir yo‘l tarmog‘i','Bosma dastgohning kashfi'], a:0, exp:'Samarqand orqali kirgan qog‘oz texnologiyasi va tarjima harakati ilmiy merosni keng yoydi.'},
+  {fac:'bio', diff:'master', q:'CRISPR-Cas9 tizimida nishon DNKni aniqlash vazifasini qaysi komponent bajaradi?', opts:['Yo‘naltiruvchi RNK (gRNA)','DNK ligaza','RNK polimeraza II','Giston asetilaza'], a:0, exp:'gRNA protospacer ketma-ketligi orqali Cas9 endonukleazasini aniq lokusga olib boradi.'},
+  {fac:'bio', diff:'olympiad', q:'Termodinamikaning ikkinchi qonuniga ko‘ra, izolyatsiyalangan tizimda o‘z-o‘zidan boradigan jarayonlarda entropiya qanday o‘zgaradi?', opts:['Kamaymaydi (ΔS ≥ 0)','Doimo nolga teng bo‘ladi','Doimo kamayadi','Faqat bosim oshganda o‘sadi'], a:0, exp:'Qaytar jarayonda ΔS = 0, qaytarilmas jarayonda ΔS > 0 bo‘ladi.'},
+  {fac:'econ', diff:'bachelor', q:'Imkoniyatlar chegarasi egri chizig‘i (PPF) ichidagi nuqta nimani bildiradi?', opts:['Resurslardan to‘liq yoki samarali foydalanilmayotganini','Texnologik imkonsizlikni','Maksimal samaradorlikni','Inflyatsiya cho‘qqisini'], a:0, exp:'Egri chiziq ichidagi nuqta ishsizlik yoki quvvatlarning to‘liq ishlamayotganini ko‘rsatadi.'}
+];
 
-const bestKey = 'bilimdon_best_v1';
-const updateBest = () => document.getElementById('bestBadge').textContent = 'Rekord: ' + (localStorage.getItem(bestKey) || 0);
-updateBest();
+const KEY = 'bilimdon_pro_v1';
+const loadStats = () => JSON.parse(localStorage.getItem(KEY) || '{"elo":1200,"sessions":0,"bestAcc":0,"wrong":{}}');
+const saveStats = (s) => localStorage.setItem(KEY, JSON.stringify(s));
 
-const catGrid = document.getElementById('catGrid');
-CATS.forEach((c,i)=>{
-  const b = document.createElement('button');
-  b.textContent = c;
-  if(i===0) b.classList.add('active');
-  b.onclick = ()=>{
-    document.querySelectorAll('#catGrid button').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    state.cat = c;
+let cfg = {mode:'colloquium', fac:'all', diff:'master', duel:null};
+let sess = {list:[], idx:0, score:0, correct:0, times:[], usedHint:false, answered:false, timer:null, left:25, qStart:0};
+
+const facGrid = document.getElementById('facGrid');
+FACULTIES.forEach((f,i)=>{
+  const el = document.createElement('button');
+  el.className = 'fac-card' + (i===0?' active':'');
+  el.innerHTML = `<div class="row1"><span>${f.name}</span></div><div class="meta">${f.meta}</div>`;
+  el.onclick = ()=>{
+    document.querySelectorAll('.fac-card').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active'); cfg.fac = f.id;
   };
-  catGrid.appendChild(b);
+  facGrid.appendChild(el);
 });
 
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  state.mode = b.dataset.mode;
+const modeHintMap = {colloquium:'Kollokvium · 6 savol', exam:'Imtihon · 10 savol', duel:'1v1 Duel · 6 savol'};
+document.querySelectorAll('.mode-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); cfg.mode = b.dataset.mode;
+  document.getElementById('modeHint').textContent = modeHintMap[cfg.mode];
 });
-document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-diff]').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  state.diff = b.dataset.diff;
+document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#diffSeg button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); cfg.diff = b.dataset.diff;
 });
 
-const params = new URLSearchParams(location.search);
-if (params.get('duel')) {
-  const [who, pts, cat] = params.get('duel').split(':');
-  state.duelTarget = {who: decodeURIComponent(who||'Do‘st'), pts: Number(pts)||0};
-  if (cat && CATS.includes(cat)) state.cat = cat;
-  document.getElementById('duelInfo').textContent = `Bellashuv: ${state.duelTarget.who} sizga ${state.duelTarget.pts} ball bilan chaqiruv yuborgan!`;
+const qDuel = new URLSearchParams(location.search).get('duel');
+if (qDuel) {
+  const [who, pts, fac] = qDuel.split(':');
+  cfg.duel = {who: decodeURIComponent(who||'Raqib'), pts: Number(pts)||0};
+  if (fac && FACULTIES.some(x=>x.id===fac)) cfg.fac = fac;
+  document.getElementById('duelBanner').textContent = `Faol chaqiruv: ${cfg.duel.who} (${cfg.duel.pts} ball) bilan bellashuv.`;
 }
 
-function pickQuestions(){
-  let pool = BANK.filter(x => (state.cat==='Barchasi' || x.cat===state.cat));
-  if (state.mode === 'daily') {
-    const day = new Date().toISOString().slice(0,10).split('-').reduce((a,b)=>a+Number(b),0);
-    pool = [...pool].sort((a,b)=>((a.q.length+day)%7)-((b.q.length+day)%7));
-    return pool.slice(0,5);
+function renderHeaderStats(){
+  const s = loadStats();
+  document.getElementById('ratingPill').textContent = `ELO ${s.elo}`;
+  document.getElementById('stElo').textContent = s.elo;
+  document.getElementById('stSessions').textContent = s.sessions;
+  document.getElementById('stBest').textContent = s.bestAcc + '%';
+  const entries = Object.entries(s.wrong || {});
+  if (!entries.length) {
+    document.getElementById('stWeak').textContent = 'Hozircha zaif yo‘nalish aniqlanmagan — kamida bitta sessiya yakunlang.';
+  } else {
+    entries.sort((a,b)=>b[1]-a[1]);
+    const name = FACULTIES.find(f=>f.id===entries[0][0])?.name || entries[0][0];
+    document.getElementById('stWeak').textContent = `Eng ko‘p xato qilingan kafedra: ${name} (${entries[0][1]} ta).`;
   }
-  const byDiff = pool.filter(x=>x.diff===state.diff);
-  const src = byDiff.length >= 4 ? byDiff : pool;
-  return [...src].sort(()=>Math.random()-0.5).slice(0, Math.min(6, src.length));
+}
+renderHeaderStats();
+
+function startSession(){
+  const targetLen = cfg.mode === 'exam' ? 10 : 6;
+  let pool = BANK.filter(x => cfg.fac === 'all' || x.fac === cfg.fac);
+  const diffPool = pool.filter(x => x.diff === cfg.diff);
+  const merged = [...diffPool, ...pool.filter(x => x.diff !== cfg.diff)];
+  sess = {list:merged.slice(0, Math.min(targetLen, merged.length)), idx:0, score:0, correct:0, times:[], usedHint:false, answered:false, timer:null, left:25, qStart:0};
+  document.getElementById('hintBtn').disabled = false;
+  showView('viewQuiz');
+  renderQuestion();
 }
 
-function startGame(){
-  state.list = pickQuestions();
-  state.idx = 0; state.score = 0; state.fiftyUsed = false;
-  document.getElementById('fiftyBtn').disabled = false;
-  show('gameScreen');
-  renderQ();
-}
+function renderQuestion(){
+  clearInterval(sess.timer);
+  sess.answered = false;
+  const item = sess.list[sess.idx];
+  const facName = FACULTIES.find(f=>f.id===item.fac)?.name || item.fac;
+  document.getElementById('qIndex').textContent = `${sess.idx+1}/${sess.list.length}`;
+  document.getElementById('qBar').style.width = `${(sess.idx/sess.list.length)*100}%`;
+  document.getElementById('qFac').textContent = facName;
+  document.getElementById('qDiff').textContent = item.diff;
+  document.getElementById('qScore').textContent = `${sess.score} pts`;
+  document.getElementById('qText').textContent = item.q;
+  document.getElementById('qExplain').classList.add('hide');
+  document.getElementById('nextBtn').classList.add('hide');
 
-function renderQ(){
-  clearInterval(state.timer);
-  const item = state.list[state.idx];
-  document.getElementById('qCounter').textContent = `${state.idx+1} / ${state.list.length}`;
-  document.getElementById('scoreBadge').textContent = `Ball: ${state.score}`;
-  document.getElementById('qText').textContent = `[${item.cat}] ${item.q}`;
-  const box = document.getElementById('optsBox');
+  const box = document.getElementById('qOpts');
   box.innerHTML = '';
+  const keys = ['A','B','C','D'];
   item.opts.forEach((opt, i)=>{
     const btn = document.createElement('button');
-    btn.textContent = opt;
-    btn.onclick = ()=>answer(i, btn);
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="key mono">${keys[i]}</span><span>${opt}</span>`;
+    btn.onclick = ()=>submitAnswer(i);
     box.appendChild(btn);
   });
-  state.left = 15;
-  updateTimer();
-  state.timer = setInterval(()=>{
-    state.left--;
-    updateTimer();
-    if(state.left<=0){ clearInterval(state.timer); answer(-1, null); }
-  },1000);
+
+  sess.left = cfg.mode === 'exam' ? 20 : 25;
+  sess.qStart = performance.now();
+  tickTimer();
+  sess.timer = setInterval(()=>{
+    sess.left--;
+    tickTimer();
+    if (sess.left <= 0) { clearInterval(sess.timer); submitAnswer(-1); }
+  }, 1000);
 }
 
-function updateTimer(){
-  document.getElementById('timerBadge').textContent = state.left + 's';
-  document.getElementById('timeBar').style.width = (state.left/15*100) + '%';
+function tickTimer(){
+  document.getElementById('qTimer').textContent = `${sess.left}s`;
 }
 
-function answer(i, btn){
-  clearInterval(state.timer);
-  const item = state.list[state.idx];
-  const buttons = [...document.querySelectorAll('#optsBox button')];
-  buttons.forEach(b=>b.disabled=true);
-  if(i === item.a){
-    state.score += 10 + state.left;
-    if(btn) btn.classList.add('ok');
+function submitAnswer(idx){
+  if (sess.answered) return;
+  sess.answered = true;
+  clearInterval(sess.timer);
+  const elapsed = Math.max(1, Math.round((performance.now() - sess.qStart)/1000));
+  sess.times.push(elapsed);
+
+  const item = sess.list[sess.idx];
+  const opts = [...document.querySelectorAll('#qOpts .opt')];
+  opts.forEach(o=>o.disabled = true);
+
+  const s = loadStats();
+  if (idx === item.a) {
+    sess.correct++;
+    sess.score += 100 + sess.left * 4;
+    opts[idx]?.classList.add('ok');
   } else {
-    if(btn) btn.classList.add('bad');
-    buttons[item.a]?.classList.add('ok');
+    opts[idx]?.classList.add('bad');
+    opts[item.a]?.classList.add('ok');
+    s.wrong[item.fac] = (s.wrong[item.fac] || 0) + 1;
+    saveStats(s);
   }
-  setTimeout(()=>{
-    state.idx++;
-    if(state.idx < state.list.length) renderQ();
-    else finishGame();
-  }, 750);
+
+  document.getElementById('qScore').textContent = `${sess.score} pts`;
+  const exp = document.getElementById('qExplain');
+  exp.textContent = `Izoh: ${item.exp}`;
+  exp.classList.remove('hide');
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = sess.idx + 1 < sess.list.length ? 'Keyingi savol' : 'Hisobotni ko‘rish';
+  nextBtn.classList.remove('hide');
 }
 
-document.getElementById('fiftyBtn').onclick = ()=>{
-  if(state.fiftyUsed) return;
-  state.fiftyUsed = true;
-  document.getElementById('fiftyBtn').disabled = true;
-  const item = state.list[state.idx];
-  const buttons = [...document.querySelectorAll('#optsBox button')];
-  let removed = 0;
-  buttons.forEach((b,i)=>{
-    if(i!==item.a && removed<2){ b.style.visibility='hidden'; removed++; }
-  });
+document.getElementById('hintBtn').onclick = ()=>{
+  if (sess.usedHint || sess.answered) return;
+  sess.usedHint = true;
+  document.getElementById('hintBtn').disabled = true;
+  const item = sess.list[sess.idx];
+  const opts = [...document.querySelectorAll('#qOpts .opt')];
+  let hidden = 0;
+  opts.forEach((o,i)=>{ if (i!==item.a && hidden<2){ o.style.opacity='.22'; o.disabled=true; hidden++; } });
 };
 
-function finishGame(){
-  const prev = Number(localStorage.getItem(bestKey)||0);
-  if(state.score > prev) localStorage.setItem(bestKey, state.score);
-  updateBest();
+document.getElementById('nextBtn').onclick = ()=>{
+  sess.idx++;
+  if (sess.idx < sess.list.length) renderQuestion();
+  else finishSession();
+};
 
-  const who = encodeURIComponent(u?.first_name || 'Oyinchi');
-  const link = `${location.origin}${location.pathname}?duel=${who}:${state.score}:${encodeURIComponent(state.cat)}`;
-  let duelLine = '';
-  if(state.duelTarget){
-    duelLine = state.score > state.duelTarget.pts
-      ? ` Siz ${state.duelTarget.who} (${state.duelTarget.pts}) ni yutdingiz!`
-      : ` ${state.duelTarget.who} (${state.duelTarget.pts}) oldinda.`;
+function finishSession(){
+  const acc = Math.round((sess.correct / Math.max(1, sess.list.length)) * 100);
+  const avg = (sess.times.reduce((a,b)=>a+b,0) / Math.max(1, sess.times.length)).toFixed(1);
+  const s = loadStats();
+  const delta = acc >= 70 ? 18 : acc >= 40 ? 6 : -10;
+  s.elo = Math.max(800, s.elo + delta);
+  s.sessions += 1;
+  s.bestAcc = Math.max(s.bestAcc, acc);
+  saveStats(s);
+  renderHeaderStats();
+
+  document.getElementById('kpiAcc').textContent = acc + '%';
+  document.getElementById('kpiPts').textContent = sess.score;
+  document.getElementById('kpiAvg').textContent = avg + 's';
+  document.getElementById('resTitle').textContent = `ELO ${delta>=0?'+':''}${delta} · Yakunlandi`;
+
+  let duelText = '';
+  if (cfg.duel) {
+    duelText = sess.score >= cfg.duel.pts
+      ? `Siz ${cfg.duel.who} (${cfg.duel.pts} ball) natijasidan ustun keldingiz.`
+      : `${cfg.duel.who} (${cfg.duel.pts} ball) hozircha oldinda.`;
   }
-  document.getElementById('summaryText').textContent = `Siz ${state.score} ball to‘pladingiz.${duelLine}`;
-  document.getElementById('challengeBox').textContent = link;
-  document.getElementById('copyBtn').onclick = ()=>navigator.clipboard?.writeText(link);
-  show('resultScreen');
+  document.getElementById('resDuel').textContent = duelText;
+
+  const who = encodeURIComponent(u?.first_name || 'Talaba');
+  const link = `${location.origin}${location.pathname}?duel=${who}:${sess.score}:${cfg.fac}`;
+  document.getElementById('duelLink').textContent = link;
+  document.getElementById('copyDuelBtn').onclick = ()=>navigator.clipboard?.writeText(link);
+  showView('viewResult');
 }
 
-function show(id){
-  ['menuScreen','gameScreen','resultScreen'].forEach(s=>document.getElementById(s).classList.toggle('hide', s!==id));
+function showView(id){
+  ['viewHome','viewQuiz','viewResult','viewStats'].forEach(v=>document.getElementById(v).classList.toggle('hide', v!==id));
 }
-document.getElementById('startBtn').onclick = startGame;
-document.getElementById('quitBtn').onclick = ()=>show('menuScreen');
-document.getElementById('homeBtn').onclick = ()=>show('menuScreen');
+
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  if (b.dataset.tab === 'home') showView('viewHome');
+  if (b.dataset.tab === 'stats') { renderHeaderStats(); showView('viewStats'); }
+  if (b.dataset.tab === 'reset') { localStorage.removeItem(KEY); renderHeaderStats(); showView('viewHome'); }
+});
+
+document.getElementById('startBtn').onclick = startSession;
+document.getElementById('abortBtn').onclick = finishSession;
+document.getElementById('retryBtn').onclick = startSession;
 </script>
 </body>
 </html>
