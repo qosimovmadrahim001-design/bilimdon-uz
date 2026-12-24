@@ -394,7 +394,28 @@ async function result(s,res,warn=""){
   if($("re"))$("re").onclick=()=>result(s,res);
 }
 function fail(){app.innerHTML=`<p>Bağlantı kurulamadı. Uygulamayı yeniden açın.</p><button id="back">Ana sayfa</button>`;$("back").onclick=home}
-
+const ADMIN_ID="123456789"; // o'z Telegram ID raqamingiz
+const oldHome=home;
+home=function(){
+  oldHome();
+  if(me.id!==ADMIN_ID||!SB_URL)return;
+  const b=document.createElement("button");
+  b.className="main";b.textContent="Yönetici paneli";b.onclick=admin;
+  app.append(b);
+};
+async function admin(){
+  let rows;try{rows=await api("scores?select=*&order=section&limit=1000")}catch{return fail()}
+  const all={};
+  for(const r of rows){
+    if(r.section.startsWith("b_"))continue;
+    const p=all[r.uid]??={name:r.name,ok:0,total:0,list:[]};
+    p.ok+=r.ok;p.total+=r.total;
+    p.list.push(`${r.section==="final"?"Final":r.section+". Aşama"}: ${r.ok}/${r.total}`);
+  }
+  const list=Object.values(all).sort((a,b)=>b.ok-a.ok);
+  app.innerHTML=`<h2>Tüm sonuçlar (${list.length} kişi)</h2><table>${list.map((p,i)=>`<tr><td>${i+1}.</td><td>${esc(p.name)}<small>${esc(p.list.join(", "))}</small></td><td>${p.ok}/${p.total}<small>%${pct(p).toFixed(1)}</small></td></tr>`).join("")}</table><button class="main" id="back">Ana sayfa</button>`;
+  $("back").onclick=home;
+}
 const p=tg?.initDataUnsafe?.start_param;
 p&&/^[a-z0-9]+$/.test(p)?start("b_"+p):home();
 </script></body></html>
