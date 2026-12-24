@@ -417,6 +417,11 @@ async function admin(){
   app.innerHTML=`<h2>Tüm sonuçlar (${list.length} kişi)</h2><table>${list.map((p,i)=>`<tr><td>${i+1}.</td><td>${esc(p.name)}<small>${esc(p.list.join(", "))}</small></td><td>${p.ok}/${p.total}<small>%${pct(p).toFixed(1)}</small></td></tr>`).join("")}</table><button class="main" id="back">Ana sayfa</button>`;
   $("back").onclick=home;
 }
+  const prevHome=home;
+home=function(){
+  prevHome();
+  app.querySelector("h1").insertAdjacentHTML("afterend",'<p style="margin:0;font-weight:700;color:var(--main)">Qosimov Madrahim tarafından tıpçılar için özel olarak hazırlanmıştır</p>');
+};
 const p=tg?.initDataUnsafe?.start_param;
 p&&/^[a-z0-9]+$/.test(p)?start("b_"+p):home();
 </script></body></html>
