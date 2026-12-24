@@ -433,6 +433,30 @@ start=function(s){
   d.firstChild.animate([{transform:"translateX(0)"},{transform:"translateX(-50%)"}],{duration:1800,easing:"linear",fill:"forwards"});
   setTimeout(()=>{d.remove();realStart(s)},1800);
 };
+  let hp=70,streak=0,seen=null;
+function monitor(){
+  let m=$("mon");
+  if(!m){m=document.createElement("div");m.id="mon";app.prepend(m)}
+  const [c,bpm,t]=hp>60?["#1d9a50",75,"Stabil"]:hp>30?["#e08a00",110,"Riskli"]:["#e0203a",150,"Kritik"];
+  m.style.cssText=`border:2px solid ${c};border-radius:12px;padding:8px;margin-bottom:12px;overflow:hidden;background:var(--card)`;
+  m.innerHTML=`<b style="color:${c}">Hasta: ${t} • ♥ ${bpm} • %${hp}${streak>2?" • 🔥 Seri "+streak:""}</b><svg viewBox="0 0 800 100" preserveAspectRatio="none" style="display:block;width:200%;height:40px;stroke:${c}"><path vector-effect="non-scaling-stroke" style="animation:none;stroke-dasharray:none" d="M0 50${"h60l10-10 10 10h20l10-40 14 70 10-30h20q15-24 30 0h16".repeat(4)}"/></svg>`;
+  m.lastChild.animate([{transform:"translateX(0)"},{transform:"translateX(-50%)"}],{duration:120000/bpm,iterations:Infinity});
+}
+new MutationObserver(()=>{
+  if(!app.querySelector("[data-i]")||$("mon"))return;
+  if(app.querySelector("small").textContent.startsWith("Soru 1/")){hp=70;streak=0}
+  monitor();
+}).observe(app,{childList:true});
+app.addEventListener("click",e=>{
+  const b=e.target.closest("[data-i]"),q=app.querySelector("h2");
+  if(!b||q===seen)return;
+  seen=q;
+  const good=b.classList.contains("ok");
+  hp=good?Math.min(100,hp+8):Math.max(5,hp-15);
+  streak=good?streak+1:0;
+  tg?.HapticFeedback?.notificationOccurred(good?"success":"error");
+  monitor();
+});
 const p=tg?.initDataUnsafe?.start_param;
 p&&/^[a-z0-9]+$/.test(p)?start("b_"+p):home();
 </script></body></html>
