@@ -457,6 +457,198 @@ app.addEventListener("click",e=>{
   tg?.HapticFeedback?.notificationOccurred(good?"success":"error");
   monitor();
 });
+  // Vaka: [simge, animasyon, süre, [şikayet, anamnez, muayene, tetkik, görüntüleme], doğru, [yanlışlar], açıklama]
+const beatKF=[{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}];
+const CASES=[
+["🫀",beatKF,1250,[
+"58 yaşında erkek. 1 saattir epigastrik baskı, bulantı ve soğuk terleme.",
+"Tip 2 diyabet, hipertansiyon, 30 paket-yıl sigara. Ağrı eforla başlamış, antasitle geçmemiş.",
+"TA 85/55 mmHg, nabız 48/dk, SpO2 %96. Boyun venleri dolgun, akciğerler temiz.",
+"EKG: II, III, aVF’de 3 mm ST yükselmesi; I, aVL’de resiprokal çökme; V4R’de 1,5 mm ST yükselmesi. Troponin I 0,9 ng/mL (N<0,04).",
+"EKO: sağ ventrikül dilate ve hipokinetik, sol ventrikül inferior duvar hipokinetik."],
+"Sağ ventrikül tutulumlu inferior STEMI",["Akut perikardit","Akut pankreatit","Masif pulmoner emboli","Aort diseksiyonu"],
+"Nitrat ve diüretikten kaçınılır; kontrollü sıvı verilir ve acil primer PKG yapılır."],
+["🩸",[{transform:"translateY(-10px)"},{transform:"translateY(12px)"}],900,[
+"19 yaşında kadın. Karın ağrısı, kusma ve giderek artan uykuya eğilim.",
+"3 haftadır çok su içme, sık idrar, 6 kg kilo kaybı. 4 gün önce üst solunum yolu enfeksiyonu.",
+"TA 95/60 mmHg, nabız 124/dk, solunum 30/dk, derin (Kussmaul). Mukozalar kuru, nefeste meyvemsi koku.",
+"Glukoz 486 mg/dL, pH 7,12, HCO3 8 mmol/L, Na 131, K 5,4, Cl 96, anyon açığı 27, kan ketonu 5,8 mmol/L. EKG: sinüs taşikardisi, sivri T.",
+"Batın USG ve akciğer grafisi normal."],
+"Diyabetik ketoasidoz (yeni tanı tip 1 diyabet)",["Hiperozmolar hiperglisemik durum","Akut apandisit","Salisilat zehirlenmesi","Açlık ketozu"],
+"Önce izotonik sıvı; potasyum kontrol edilerek intravenöz insülin infüzyonu başlanır."],
+["🫁",[{transform:"scale(.85)"},{transform:"scale(1.15)"},{transform:"scale(.85)"}],1500,[
+"34 yaşında kadın. Aniden başlayan nefes darlığı ve nefes almakla artan göğüs ağrısı.",
+"Oral kontraseptif kullanıyor, sigara içiyor. 2 gün önce 12 saatlik uçak yolculuğu yapmış.",
+"TA 112/70 mmHg, nabız 118/dk, solunum 28/dk, SpO2 %89. Sağ baldır sola göre 3 cm kalın.",
+"EKG: sinüs taşikardisi, S1Q3T3. pH 7,49, PaCO2 30, PaO2 62 mmHg. D-dimer 4,2 mg/L FEU (N<0,5).",
+"Akciğer grafisi normal. BT anjiyografi: sağ alt lob pulmoner arterinde dolum defekti."],
+"Akut pulmoner emboli",["Spontan pnömotoraks","Toplum kökenli pnömoni","Panik atak","Akut koroner sendrom"],
+"Hemodinami stabil olduğundan antikoagülasyon başlanır; sağ ventrikül değerlendirilir."],
+["🧠",[{opacity:1,transform:"rotate(-6deg)"},{opacity:.3},{opacity:1,transform:"rotate(6deg)"}],700,[
+"46 yaşında kadın. Saniyeler içinde doruğa ulaşan, hayatının en şiddetli baş ağrısı ve kusma.",
+"Hipertansiyon, sigara. Annesinde beyin anevrizması öyküsü.",
+"TA 178/102 mmHg, GKS 14, ense sertliği. Sağ gözde pitoz ve midriyazis.",
+"Na 136, INR 1,0, trombosit 240.000/mm³. EKG: yaygın derin T negatifliği, QT uzaması.",
+"Kontrastsız BT: bazal sisternalarda hiperdansite. BT anjiyografi: sağ posterior kominikan arterde 7 mm anevrizma."],
+"Anevrizmal subaraknoid kanama",["Auralı migren","Bakteriyel menenjit","Hipertansif ensefalopati","İskemik inme"],
+"Acil nöroşirürji konsültasyonu, kan basıncı kontrolü, nimodipin ve anevrizmanın kapatılması gerekir."],
+["⚡",[{transform:"scale(1)",opacity:1},{transform:"scale(.7)",opacity:.35},{transform:"scale(1)",opacity:1}],2200,[
+"29 yaşında kadın. Aşırı halsizlik, bayılma ve karın ağrısı.",
+"Aylardır kilo kaybı ve tuzlu yeme isteği. Hashimoto tiroiditi var. 2 gündür ishal.",
+"TA 78/45 mmHg, nabız 122/dk. Avuç çizgileri ve ağız mukozasında koyulaşma, ellerde vitiligo.",
+"Na 124, K 6,1, glukoz 54 mg/dL, sabah kortizolü 2,1 µg/dL, ACTH 480 pg/mL (yüksek). EKG: sivri T.",
+"Batın BT: akut cerrahi patoloji yok, adrenal bezler küçük."],
+"Adrenal kriz (primer adrenal yetmezlik)",["Septik şok","Sekonder adrenal yetmezlik","Miksödem koması","Akut gastroenterite bağlı hipovolemi"],
+"Sonuç beklemeden 100 mg IV hidrokortizon ve izotonik sıvı verilir; hipoglisemi düzeltilir."]
+];
+let done={};try{done=JSON.parse(localStorage.getItem("vaka_"+me.id))||{}}catch{}
+const vakaOpen=()=>me.id===ADMIN_ID||(L.every(i=>best[i])&&!!best.final&&pct(best.final)>=80);
+const vHome=home;
+home=function(){
+  vHome();
+  const b=document.createElement("button");b.disabled=!vakaOpen();
+  b.innerHTML=`🩺 Başarılı Stajyerler için Vakalar<small>${vakaOpen()?Object.keys(done).length+"/15 tamamlandı":"6 aşama ve Finalde en az %80 gerekli"}</small>`;
+  b.onclick=vakaList;app.append(b);
+};
+function vakaList(){
+  let h=`<h2>Başarılı Stajyerler için Vakalar</h2><small>Toplam puan: ${Object.values(done).reduce((a,b)=>a+b,0)}</small>`;
+  for(let i=0;i<15;i++){
+    const ok=CASES[i]&&(i===0||done[i-1]);
+    h+=`<button data-v="${i}" ${ok?"":"disabled"}>Vaka ${i+1}<small>${done[i]?"✅ "+done[i]+" puan":!CASES[i]?"Yakında":ok?"Açık":"🔒 Kilitli"}</small></button>`;
+  }
+  app.innerHTML=h+`<button class="main" id="back">Ana sayfa</button>`;
+  app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>intro(()=>vaka(+b.dataset.v)));
+  $("back").onclick=home;
+}
+function overlay(bg,html){
+  const d=document.createElement("div");
+  d.style.cssText=`position:fixed;inset:0;z-index:99;overflow:hidden;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center`;
+  d.innerHTML=html;document.body.append(d);return d;
+}
+function intro(next){
+  const d=overlay("#a9d8f5",`<svg viewBox="0 0 200 200" style="position:absolute;width:80%;height:60%;stroke:#000;stroke-width:8;opacity:.28;filter:drop-shadow(8px 10px 6px #000)"><path d="M45 25H35v55a40 40 0 0 0 80 0V25h-10M75 120v25a35 35 0 0 0 85 0v-30"/><circle cx="160" cy="97" r="18"/></svg><svg id="line" viewBox="0 0 800 100" preserveAspectRatio="none" style="position:absolute;left:0;width:200%;height:160px;stroke:#e0203a;stroke-width:3"><path vector-effect="non-scaling-stroke" d="M0 50${"h60l10-10 10 10h20l10-40 14 70 10-30h20q15-24 30 0h16".repeat(4)}"/></svg>`);
+  d.querySelector("#line").animate([{transform:"translateX(0)"},{transform:"translateX(-50%)"}],{duration:1700,fill:"forwards"});
+  setTimeout(()=>{d.remove();next()},1700);
+}
+function vaka(i){
+  const [icon,kf,ms,info,right,wrong,why]=CASES[i];
+  const opts=mix([right,...wrong]),bad=new Set(),names=["Şikayet","Anamnez","Muayene","Tetkikler ve EKG","Görüntüleme"];
+  let n=1;
+  const points=()=>Math.max(10,100-15*(n-1)-10*bad.size);
+  const draw=()=>{
+    app.innerHTML=`<h2>Vaka ${i+1}</h2><div id="ic" style="font-size:64px;text-align:center">${icon}</div><small>Kazanılacak puan: ${points()}</small>`+
+    info.slice(0,n).map((t,k)=>`<p style="background:var(--card);border-left:4px solid var(--hit);padding:10px;border-radius:8px"><b>${names[k]}</b><br>${esc(t)}</p>`).join("")+
+    (n<5?`<button class="main" id="more">İpucu aç: ${names[n]} (−15)</button>`:"")+
+    `<h2>Tanınız nedir?</h2>${bad.size?"<p>❌ Yanlış tanı. Sonraki vaka kilitli, tekrar düşünün.</p>":""}`+
+    opts.map((o,k)=>`<button data-d="${k}" ${bad.has(k)?'disabled class="no"':""}>${esc(o)}</button>`).join("")+`<button id="back">Vaka listesi</button>`;
+    $("ic").animate(kf,{duration:ms,iterations:Infinity});
+    if($("more"))$("more").onclick=()=>{n++;draw()};
+    $("back").onclick=vakaList;
+    app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.d,good=opts[k]===right;
+      tg?.HapticFeedback?.notificationOccurred(good?"success":"error");
+      if(!good){bad.add(k);return draw()}
+      const pts=points();done[i]=Math.max(done[i]||0,pts);
+      try{localStorage.setItem("vaka_"+me.id,JSON.stringify(done))}catch{}
+      app.innerHTML=`<h2>✅ Doğru tanı: ${esc(right)}</h2><p>${esc(why)}</p><p><b>+${pts} puan</b></p><button class="main" id="back">Devam et</button>`;
+      $("back").onclick=vakaList;
+      if(Object.keys(done).length===15)celebrate();
+    });
+  };
+  draw();scrollTo(0,0);
+}
+function celebrate(){
+  const d=overlay("linear-gradient(#08706a,#0d2b30)",`<div id="cap" style="font-size:110px">🎓</div><h1 style="color:#fff;padding:0 20px">Stajyerlik görevi tamamlandı</h1><p style="color:#fff">Tebrikler, ${esc(me.name)}!</p><button class="main" style="width:70%">Kapat</button>`);
+  d.querySelector("#cap").animate([{transform:"scale(0) rotate(-360deg)"},{transform:"scale(1.3)"},{transform:"scale(1)"}],{duration:1400});
+  for(let k=0;k<40;k++){
+    const c=document.createElement("span");c.textContent=["🎉","✨","🩺","❤️"][k%4];
+    c.style.cssText=`position:absolute;top:-40px;left:${Math.random()*95}%;font-size:24px`;d.append(c);
+    c.animate([{transform:"translateY(0)"},{transform:"translateY(110vh) rotate(360deg)"}],{duration:2500+Math.random()*2500,delay:Math.random()*2000,iterations:Infinity});
+  } 
+  d.querySelector("button").onclick=()=>d.remove();
+}
+  CASES.push(
+["💔",[{transform:"translateX(-8px)"},{transform:"translateX(8px)"}],500,[
+"62 yaşında erkek. Aniden başlayan, sırta yayılan yırtılır tarzda göğüs ağrısı.",
+"15 yıllık kontrolsüz hipertansiyon. Ağrı başlangıçta en şiddetli düzeydeymiş.",
+"TA sağ kol 182/100, sol kol 130/80 mmHg. Aort odağında erken diyastolik üfürüm. Nabız 106/dk.",
+"EKG: sol ventrikül hipertrofisi, akut ST yükselmesi yok. Troponin normal, D-dimer 6,8 mg/L.",
+"Akciğer grafisi: mediasten geniş. BT anjiyografi: çıkan aortada intimal flep ve çift lümen."],
+"Tip A aort diseksiyonu",["Akut miyokart enfarktüsü","Pulmoner emboli","Akut perikardit","Özofagus perforasyonu"],
+"IV beta blokerle nabız ve basınç düşürülür, acil cerrahiye alınır."],
+["🦵",[{transform:"translateY(20px)",opacity:.4},{transform:"translateY(-20px)",opacity:1}],2000,[
+"41 yaşında erkek. Bacaklardan başlayıp kollara ilerleyen güçsüzlük.",
+"2 hafta önce kanlı olmayan ishal. Ayaklarda karıncalanma ve bel ağrısı var.",
+"Alt ekstremite gücü 2/5, üst 4/5. Derin tendon refleksleri alınamıyor. İki taraflı hafif fasiyal güçsüzlük. Vital kapasite sınırda.",
+"K 4,2, CK normal. BOS: protein 98 mg/dL, hücre 2/mm³, glukoz normal.",
+"Spinal MR: bası yok. EMG: demiyelinizan polinöropati."],
+"Guillain-Barré sendromu",["Myastenia gravis","Transvers miyelit","Botulizm","Hipokalemik periyodik paralizi"],
+"Solunum yakından izlenir; IVIG veya plazmaferez uygulanır. Kortikosteroid yararlı değildir."],
+["🫧",[{transform:"scale(1)"},{transform:"scale(.75)"},{transform:"scale(1)"}],600,[
+"55 yaşında erkek. Giderek artan nefes darlığı ve baygınlık hissi.",
+"Akciğer adenokarsinomu nedeniyle takipte. Yatınca yakınmaları artıyor.",
+"TA 84/62 mmHg, nabız 126/dk. Boyun venleri dolgun, kalp sesleri derinden, akciğerler temiz. İnspiryumda sistolik basınç 18 mmHg düşüyor.",
+"EKG: düşük voltaj ve elektriksel alternans.",
+"EKO: geniş perikardiyal sıvı, sağ ventrikülde diyastolik kollaps."],
+"Kalp tamponadı",["Tansiyon pnömotoraks","Kardiyojenik şok","Superior vena kava sendromu","Masif pulmoner emboli"],
+"Acil perikardiyosentez yapılır; hazırlık sırasında dikkatli sıvı desteği verilir."],
+["🔥",[{transform:"scale(1)"},{transform:"scale(1.3) rotate(8deg)"},{transform:"scale(1)"}],400,[
+"32 yaşında kadın. Yüksek ateş, çarpıntı ve ajitasyon.",
+"Graves hastalığı var; ilacını 1 ay önce bırakmış. 3 gündür üriner enfeksiyon yakınması.",
+"Ateş 39,8 °C, nabız 168/dk düzensiz, TA 145/60. Tremor, egzoftalmi, diffüz guatr, bilinç bulanık.",
+"TSH <0,01, serbest T4 6,8 ng/dL, ALT 78. EKG: hızlı ventrikül yanıtlı atriyal fibrilasyon.",
+"Akciğer grafisi normal. İdrarda lökosit ve nitrit pozitif."],
+"Tiroid fırtınası",["Sepsise bağlı deliryum","Feokromositoma krizi","Nöroleptik malign sendrom","Sempatomimetik zehirlenmesi"],
+"Beta bloker ve tiyonamid, en az 1 saat sonra iyot, ayrıca glukokortikoid verilir; enfeksiyon tedavi edilir."],
+["🤰",[{transform:"translateX(-12px)"},{transform:"translateX(12px)"}],800,[
+"27 yaşında kadın. Sol alt karın ağrısı, omuz ağrısı ve bayılma.",
+"Son adet 7 hafta önce. Geçirilmiş pelvik enfeksiyon. Lekelenme tarzında kanama var.",
+"TA 82/50 mmHg, nabız 128/dk, cilt soluk. Karında rebound, servikal hareketler ağrılı.",
+"β-hCG 3800 mIU/mL, Hb 8,4 g/dL, Rh pozitif.",
+"Transvajinal USG: uterus boş, sol adneksiyal kitle, batında yaygın serbest sıvı."],
+"Rüptüre ektopik gebelik",["Over torsiyonu","Akut apandisit","Over kisti rüptürü","İnkomplet abortus"],
+"Damar yolu ve kan hazırlığıyla birlikte acil cerrahi yapılır."],
+["☠️",[{transform:"rotate(-15deg)"},{transform:"rotate(15deg)"}],700,[
+"48 yaşında çiftçi. Tarlada fenalaşmış; nefes darlığı ve kusma.",
+"İlaçlama yaparken koruyucu ekipman kullanmamış. İshal ve idrar kaçırma olmuş.",
+"Nabız 44/dk, SpO2 %82. Pupiller iğne ucu, aşırı salivasyon ve terleme, yaygın ral ve ronküs, fasikülasyon.",
+"Plazma kolinesteraz düzeyi belirgin düşük. EKG: sinüs bradikardisi, QT uzaması.",
+"Akciğer grafisi: iki taraflı artmış sekresyonla uyumlu infiltrasyon."],
+"Organofosfat zehirlenmesi",["Opioid zehirlenmesi","Karbonmonoksit zehirlenmesi","Beta bloker zehirlenmesi","Mantar zehirlenmesi (amatoksin)"],
+"Personel korunur, hasta arındırılır; sekresyonlar kuruyana kadar atropin, ayrıca pralidoksim verilir."],
+["🟡",[{filter:"brightness(1)"},{filter:"brightness(1.8)",transform:"scale(1.15)"},{filter:"brightness(1)"}],1400,[
+"71 yaşında kadın. Titremeyle yükselen ateş, sağ üst karın ağrısı ve sarılık.",
+"Safra kesesi taşı biliniyor. Bugün uykuya eğilim başlamış.",
+"Ateş 39,4 °C, TA 86/54, nabız 118/dk. Skleralar ikterik, sağ üst kadran hassas, konfüzyon.",
+"Lökosit 19.000, total bilirubin 6,4, direkt 4,9 mg/dL, ALP 520, GGT 610, CRP 210.",
+"USG: koledok 12 mm, distalde taş; intrahepatik safra yolları geniş."],
+"Akut kolanjit",["Akut kolesistit","Akut viral hepatit","Biliyer pankreatit","Karaciğer apsesi"],
+"Kültür, sıvı ve geniş spektrumlu antibiyotik sonrası acil ERCP ile safra drenajı yapılır."],
+["🔬",[{opacity:1},{opacity:.2},{opacity:1}],900,[
+"38 yaşında kadın. Dalgalanan bilinç bulanıklığı, halsizlik ve ciltte döküntü.",
+"3 gündür baş ağrısı ve geçici konuşma bozukluğu. Yeni ilaç kullanımı yok.",
+"Ateş 38,1 °C. Bacaklarda peteşiler, skleralar hafif sarı. Fokal motor kayıp yok.",
+"Trombosit 14.000, Hb 7,8, retikülosit %9, LDH 1450, indirekt bilirubin yüksek, kreatinin 1,4. PT ve aPTT normal, direkt Coombs negatif. Periferik yayma: şistositler.",
+"Beyin BT: kanama yok."],
+"Trombotik trombositopenik purpura",["Yaygın damar içi pıhtılaşma","İmmün trombositopeni","Evans sendromu","Hemolitik üremik sendrom"],
+"ADAMTS13 örneği alınır, sonuç beklenmeden plazma değişimi ve kortikosteroid başlanır."],
+["🦠",[{transform:"rotate(0) scale(.9)"},{transform:"rotate(360deg) scale(1.1)"}],3000,[
+"19 yaşında erkek. Ateş, şiddetli baş ağrısı ve hızla yayılan döküntü.",
+"Öğrenci yurdunda kalıyor. Yakınmalar 10 saat önce başlamış.",
+"Ateş 39,6 °C, TA 100/62, nabız 126/dk. Ense sertliği, basmakla solmayan purpurik döküntü.",
+"Lökosit 22.000, trombosit 110.000, INR 1,2, laktat 3,6. BOS: 2400 nötrofil, glukoz 18, protein 220 mg/dL.",
+"BOS Gram boyama: gram negatif diplokoklar."],
+"Meningokoksik menenjit ve sepsis",["Pnömokoksik menenjit","Viral ensefalit","IgA vasküliti","Kızamık"],
+"Seftriakson hemen verilir, damlacık izolasyonu uygulanır ve yakın temaslılara profilaksi yapılır."],
+["🧒",[{transform:"translateY(0)"},{transform:"translateY(-18px)"},{transform:"translateY(0)"}],700,[
+"3 yaşında erkek çocuk. 6 gündür düşmeyen ateş ve huzursuzluk.",
+"Antibiyotiğe yanıt yok. Aşıları tam.",
+"Pürülan olmayan iki taraflı konjunktivit, çatlak dudaklar, çilek dili, gövdede döküntü, ellerde ödem, 2 cm servikal lenf nodu.",
+"CRP 140, sedimantasyon 80, trombosit 520.000, albumin 2,9, steril piyüri.",
+"EKO: sol ön inen koroner arterde genişleme."],
+"Kawasaki hastalığı",["Kızıl","Kızamık","Stevens-Johnson sendromu","Sistemik juvenil idiyopatik artrit"],
+"IVIG ve aspirin verilir; koroner arterler ekokardiyografiyle izlenir."]
+);
 const p=tg?.initDataUnsafe?.start_param;
 p&&/^[a-z0-9]+$/.test(p)?start("b_"+p):home();
 </script></body></html>
