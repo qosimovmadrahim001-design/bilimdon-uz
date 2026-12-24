@@ -13,6 +13,7 @@ button{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border
 button.main{background:var(--main);color:#fff;text-align:center;border:0}
 button:disabled{opacity:.55}button.ok{border:2px solid var(--ok)}button.no{border:2px solid var(--hit)}
 small{color:var(--mut);display:block}table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid var(--line)}tr.me{font-weight:700}
+#app svg path{stroke-dasharray:400;animation:ekg 5s linear infinite}@keyframes ekg{from{stroke-dashoffset:400}to{stroke-dashoffset:-400}}
 </style></head><body><main id="app"></main>
 <script>
 // Biçim: ["Soru","DOĞRU cevap","yanlış","yanlış","yanlış","yanlış"]
