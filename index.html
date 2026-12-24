@@ -300,7 +300,7 @@ BANK[1].push(
 );
   BANK[3].push(["Akut böbrek hasarında acil diyaliz endikasyonu hangisidir?","Tedaviye dirençli hiperkalemi","Hafif proteinüri","Kontrol altındaki hipertansiyon","Hafif anemi","Tedaviye yanıt veren ödem"]);
 // AYARLAR
-const SB_URL="", SB_KEY="", APP_LINK="";
+const SB_URL="https://aebecbnxaufcmyogdnun.supabase.co", SB_KEY="sb_publishable_uQxgBq9oJwRMJFkLvOfGCw_XcXkkQC_", APP_LINK="";
 
 const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const u=tg?.initDataUnsafe?.user;
@@ -312,7 +312,7 @@ let best={};try{best=JSON.parse(localStorage.getItem("tip_"+me.id))||{}}catch{}
 const pct=r=>100*r.ok/r.total;
 
 async function api(path,opt={}){
-  const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",...opt.headers}});
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:{apikey:SB_KEY,"Content-Type":"application/json",...opt.headers}});
   if(!r.ok)throw Error(r.status); return opt.method?null:r.json();
 }
 const board=async s=>SB_URL?api(`scores?section=eq.${s}&order=ok.desc,updated.asc&limit=100`):(best[s]?[{uid:me.id,name:me.name,...best[s]}]:[]);
