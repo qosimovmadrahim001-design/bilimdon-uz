@@ -1,448 +1,400 @@
-<!doctype html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>BILIMDON_UZ — Akademik Platforma</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --bg:#090d16;--surface:#0f172a;--surface-2:#131c31;--border:rgba(148,163,184,.16);
-      --text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--accent-2:#6366f1;
-      --ok:#10b981;--bad:#f43f5e;--warn:#f59e0b;--r:14px;
-    }
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{
-      margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;
-      background:
-        radial-gradient(900px 420px at 80% -10%, rgba(56,189,248,.14), transparent 60%),
-        radial-gradient(700px 380px at 10% 0%, rgba(99,102,241,.14), transparent 60%),
-        var(--bg);
-      color:var(--text);min-height:100dvh;padding:14px 14px 86px;
-    }
-    .wrap{max-width:680px;margin:0 auto}
-    .mono{font-family:'JetBrains Mono',monospace}
-    .topbar{
-      display:flex;justify-content:space-between;align-items:center;gap:10px;
-      padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);
-      background:rgba(15,23,42,.75);backdrop-filter:blur(12px);margin-bottom:14px;
-    }
-    .brand{display:flex;align-items:center;gap:10px}
-    .logo{
-      width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-      background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#04101f;font-weight:800;
-    }
-    .brand-title{font-weight:700;font-size:14px;letter-spacing:.02em}
-    .brand-sub{font-size:11px;color:var(--muted)}
-    .pill{
-      font-size:12px;padding:6px 10px;border-radius:999px;
-      border:1px solid var(--border);background:var(--surface-2);color:var(--text);white-space:nowrap;
-    }
-    .panel{
-      border:1px solid var(--border);border-radius:18px;padding:18px;
-      background:linear-gradient(180deg,rgba(19,28,49,.9),rgba(15,23,42,.92));
-      box-shadow:0 20px 50px rgba(0,0,0,.35);margin-bottom:12px;
-    }
-    .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:600}
-    h1{margin:6px 0 6px;font-size:22px;line-height:1.25;letter-spacing:-.02em}
-    .lead{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
-    .section-lbl{font-size:12px;color:var(--muted);margin:16px 0 8px;font-weight:600;display:flex;justify-content:space-between}
-    .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .mode-btn{
-      text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--border);
-      background:var(--surface);color:var(--text);cursor:pointer;transition:.15s;
-    }
-    .mode-btn strong{display:block;font-size:13px}
-    .mode-btn span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-    .mode-btn.active{border-color:var(--accent);background:rgba(56,189,248,.12)}
-    .fac-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    @media (max-width:520px){.fac-grid{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
-    .fac-card{
-      text-align:left;padding:12px;border-radius:12px;border:1px solid var(--border);
-      background:var(--surface);color:var(--text);cursor:pointer;transition:.15s;
-    }
-    .fac-card .row1{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13.5px}
-    .fac-card .meta{font-size:11px;color:var(--muted);margin-top:4px}
-    .fac-card.active{border-color:var(--accent-2);background:rgba(99,102,241,.14)}
-    .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);padding:4px;border-radius:12px;border:1px solid var(--border)}
-    .seg button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px;font-weight:600;font-size:12.5px;cursor:pointer}
-    .seg button.active{background:var(--surface-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.35)}
-    .cta{
-      width:100%;margin-top:16px;padding:13px 16px;border-radius:13px;border:0;
-      background:linear-gradient(135deg,var(--accent),var(--accent-2));
-      color:#04101f;font-weight:700;font-size:14.5px;cursor:pointer;
-    }
-    .progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-    .bar{flex:1;height:6px;background:rgba(148,163,184,.18);border-radius:999px;overflow:hidden}
-    .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
-    .q-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-    .tag{font-size:11px;padding:4px 9px;border-radius:8px;background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.25)}
-    .q-text{font-size:17px;line-height:1.45;font-weight:600;margin:0 0 14px}
-    .opts{display:grid;gap:8px}
-    .opt{
-      display:flex;align-items:center;gap:12px;width:100%;text-align:left;
-      padding:12px 14px;border-radius:12px;border:1px solid var(--border);
-      background:var(--surface);color:var(--text);font-size:14px;cursor:pointer;transition:.14s;
-    }
-    .opt .key{
-      width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
-      background:var(--surface-2);border:1px solid var(--border);font-size:12px;flex-shrink:0;
-    }
-    .opt.ok{border-color:var(--ok);background:rgba(16,185,129,.14)}
-    .opt.bad{border-color:var(--bad);background:rgba(244,63,94,.14)}
-    .explain{
-      margin-top:12px;padding:12px 14px;border-radius:12px;
-      border:1px solid rgba(56,189,248,.28);background:rgba(15,23,42,.85);
-      font-size:13px;line-height:1.5;color:#cbd5e1;
-    }
-    .actions{display:flex;gap:8px;margin-top:12px}
-    .btn{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:600;font-size:13px;cursor:pointer}
-    .btn.primary{background:var(--accent);color:#04101f;border:0}
-    .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-    .kpi{padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
-    .kpi .v{font-size:19px;font-weight:700}
-    .kpi .l{font-size:11px;color:var(--muted);margin-top:2px}
-    .codebox{font-size:11.5px;padding:10px;border-radius:10px;border:1px dashed var(--border);background:var(--bg);word-break:break-all;color:#cbd5e1}
-    .nav{
-      position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));
-      background:rgba(9,13,22,.88);backdrop-filter:blur(14px);border-top:1px solid var(--border);
-    }
-    .nav-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-    .nav button{border:0;background:transparent;color:var(--muted);padding:7px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
-    .nav button.active{background:var(--surface-2);color:var(--text)}
-    .hide{display:none}
-  </style>
-</head>
-<body>
-<div class="wrap">
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">Σ</div>
-      <div>
-        <div class="brand-title">BILIMDON_UZ</div>
-        <div class="brand-sub" id="userSub">Akademik viktorina</div>
-      </div>
-    </div>
-    <div class="pill mono" id="ratingPill">ELO 1200</div>
-  </header>
-
-  <section class="panel" id="viewHome">
-    <div class="kicker">Kafedra va kollokvium rejimi</div>
-    <h1>Universitet darajasidagi intellektual sinov</h1>
-    <p class="lead">Tahliliy savollar, vaqt koeffitsiyenti, har bir javob uchun ilmiy izoh va 1v1 bellashuv havolasi.</p>
-
-    <div class="section-lbl"><span>Format</span><span class="mono" id="modeHint">Kollokvium · 6 savol</span></div>
-    <div class="modes">
-      <button class="mode-btn active" data-mode="colloquium"><strong>Kollokvium</strong><span>6 savol · izohli</span></button>
-      <button class="mode-btn" data-mode="exam"><strong>Imtihon</strong><span>10 savol · qat’iy</span></button>
-      <button class="mode-btn" data-mode="duel"><strong>1v1 Duel</strong><span>Havola bilan chaqiruv</span></button>
-    </div>
-
-    <div class="section-lbl"><span>Fakultet / Yo‘nalish</span><span id="facCount">5 yo‘nalish</span></div>
-    <div class="fac-grid" id="facGrid"></div>
-
-    <div class="section-lbl"><span>Murakkablik darajasi</span></div>
-    <div class="seg" id="diffSeg">
-      <button data-diff="bachelor">Bakalavr</button>
-      <button class="active" data-diff="master">Magistratura</button>
-      <button data-diff="olympiad">Olimpiada</button>
-    </div>
-
-    <p class="lead" id="duelBanner" style="margin-top:10px;color:var(--accent)"></p>
-    <button class="cta" id="startBtn">Sessiyani boshlash</button>
-  </section>
-
-  <section class="panel hide" id="viewQuiz">
-    <div class="progress-wrap">
-      <span class="pill mono" id="qIndex">1/6</span>
-      <div class="bar"><i id="qBar" style="width:0%"></i></div>
-      <span class="pill mono" id="qTimer">25s</span>
-    </div>
-    <div class="q-meta">
-      <span class="tag" id="qFac">Iqtisodiyot</span>
-      <span class="tag" id="qDiff" style="background:rgba(99,102,241,.14);color:#a5b4fc;border-color:rgba(99,102,241,.3)">Magistratura</span>
-      <span class="pill mono" id="qScore">+0 pts</span>
-    </div>
-    <p class="q-text" id="qText"></p>
-    <div class="opts" id="qOpts"></div>
-    <div class="explain hide" id="qExplain"></div>
-    <div class="actions">
-      <button class="btn" id="hintBtn">Eliminatsiya (50/50)</button>
-      <button class="btn primary hide" id="nextBtn">Keyingi savol</button>
-      <button class="btn" id="abortBtn">Yakunlash</button>
-    </div>
-  </section>
-
-  <section class="panel hide" id="viewResult">
-    <div class="kicker">Sessiya hisoboti</div>
-    <h1 id="resTitle">Natija tayyor</h1>
-    <div class="kpi-grid">
-      <div class="kpi"><div class="v mono" id="kpiAcc">0%</div><div class="l">Aniqlik</div></div>
-      <div class="kpi"><div class="v mono" id="kpiPts">0</div><div class="l">Ball</div></div>
-      <div class="kpi"><div class="v mono" id="kpiAvg">0s</div><div class="l">O‘rtacha vaqt</div></div>
-    </div>
-    <p class="lead" id="resDuel"></p>
-    <div class="section-lbl"><span>1v1 Chaqiruv havolasi</span></div>
-    <div class="codebox mono" id="duelLink"></div>
-    <div class="actions">
-      <button class="btn primary" id="copyDuelBtn">Havolani nusxalash</button>
-      <button class="btn" id="retryBtn">Qayta topshirish</button>
-    </div>
-  </section>
-
-  <section class="panel hide" id="viewStats">
-    <div class="kicker">Akademik profil</div>
-    <h1>Tahlil va reyting</h1>
-    <div class="kpi-grid">
-      <div class="kpi"><div class="v mono" id="stElo">1200</div><div class="l">ELO reyting</div></div>
-      <div class="kpi"><div class="v mono" id="stSessions">0</div><div class="l">Sessiyalar</div></div>
-      <div class="kpi"><div class="v mono" id="stBest">0%</div><div class="l">Eng yuqori %</div></div>
-    </div>
-    <p class="lead" id="stWeak">Hozircha zaif yo‘nalish aniqlanmagan — kamida bitta sessiya yakunlang.</p>
-  </section>
-</div>
-
-<nav class="nav">
-  <div class="nav-in">
-    <button class="active" data-tab="home">Sessiya</button>
-    <button data-tab="stats">Tahlil</button>
-    <button data-tab="reset">Tozalash</button>
-  </div>
-</nav>
-
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tıp Yarışması</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light;--bg:#eef5f4;--card:#fff;--ink:#0d2b30;--mut:#557276;--main:#08706a;--hit:#c8324f;--ok:#1d7f45;--line:#cbdedc}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1c1f;--card:#132a2e;--ink:#e7f4f2;--mut:#93b3b4;--main:#17877f;--hit:#ef6b84;--ok:#4cc57a;--line:#27464a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+h1{font:700 30px Georgia,serif;margin:8px 0}h2{font:700 21px Georgia,serif}
+svg{width:100%;height:34px;stroke:var(--hit);stroke-width:2;fill:none}
+button{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+button.main{background:var(--main);color:#fff;text-align:center;border:0}
+button:disabled{opacity:.55}button.ok{border:2px solid var(--ok)}button.no{border:2px solid var(--hit)}
+small{color:var(--mut);display:block}table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid var(--line)}tr.me{font-weight:700}
+</style></head><body><main id="app"></main>
 <script>
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready(); tg.expand();
-  if (tg.themeParams?.bg_color) document.body.style.setProperty('--bg', tg.themeParams.bg_color);
+// Biçim: ["Soru","DOĞRU cevap","yanlış","yanlış","yanlış","yanlış"]
+const BANK={
+1:[["Karpal tünelden aşağıdakilerden hangisi geçer?","N. medianus","N. ulnaris","N. radialis","A. radialis","M. palmaris longus tendonu"],
+["Glikolizde hız kısıtlayıcı temel enzim hangisidir?","Fosfofruktokinaz-1","Aldolaz","Enolaz","Fosfoglukoz izomeraz","Laktat dehidrogenaz"],
+["Foramen ovale’den aşağıdakilerden hangisi geçer?","N. mandibularis","N. maxillaris","N. ophthalmicus","A. meningea media","N. facialis"],
+["Humerus cerrahi boyun kırığında en çok hangi sinir yaralanır?","N. axillaris","N. radialis","N. ulnaris","N. medianus","N. musculocutaneus"],
+["Kalp kası hücreleri arasında elektriksel iletiyi hangi yapı sağlar?","Gap junction","Desmozom","Zonula adherens","Hemidesmozom","Zonula occludens"],
+["Sürfaktanı başlıca hangi hücreler salgılar?","Tip II pnömositler","Tip I pnömositler","Alveoler makrofajlar","Goblet hücreleri","Endotel hücreleri"],
+["Oksihemoglobin eğrisini sağa kaydıran durum hangisidir?","2,3-BPG artışı","pH artışı","Sıcaklık düşüşü","PCO2 azalması","Fetal hemoglobin artışı"],
+["Üre döngüsünün hız kısıtlayıcı enzimi hangisidir?","Karbamoil fosfat sentetaz I","Arginaz","Argininosüksinat liyaz","Ornitin transkarbamilaz","Karbamoil fosfat sentetaz II"],
+["Klasik fenilketonüride eksik olan enzim hangisidir?","Fenilalanin hidroksilaz","Tirozinaz","Homogentisat oksidaz","Triptofan hidroksilaz","Tirozin hidroksilaz"],
+["Nöron aksiyon potansiyelinin hızlı depolarizasyonundan ne sorumludur?","Na+ girişi","K+ çıkışı","Cl- girişi","K+ girişi","Na+ çıkışı"],
+["Kollajende prolin hidroksilasyonu için hangi vitamin gereklidir?","C vitamini","A vitamini","D vitamini","K vitamini","B12 vitamini"],
+["Krikotiroid dışındaki intrinsik larinks kaslarını hangi sinir uyarır?","N. laryngeus recurrens","N. laryngeus superior externus","N. glossopharyngeus","N. hypoglossus","N. phrenicus"]],
+2:[["Sağlıklı kalpte en hızlı spontan depolarizasyon nerede oluşur?","Sinoatriyal düğüm","Atriyoventriküler düğüm","His demeti","Purkinje lifleri","Ventrikül miyokardı"],
+["Beyin apsesinde tipik nekroz tipi hangisidir?","Likefaksiyon nekrozu","Koagülasyon nekrozu","Kazeöz nekroz","Fibrinoid nekroz","Yağ nekrozu"]],
+3:[["Parasetamol zehirlenmesinde antidot hangisidir?","N-asetilsistein","Nalokson","Flumazenil","Atropin","Protamin sülfat"],
+["ACE inhibitörüne bağlı öksürükte hangi maddenin birikimi rol oynar?","Bradikinin","Anjiyotensin II","Aldosteron","Renin","Endotelin"]],
+4:[["ST yükselmeli enfarktüste, zamanında yapılabiliyorsa tercih edilen reperfüzyon yöntemi hangisidir?","Primer perkütan koroner girişim","Yalnız beta bloker","Elektif baypas","Yalnız heparin","Efor testi"],
+["Diyabetik ketoasidozda ilk basamak tedavi hangisidir?","İntravenöz izotonik sıvı","Oral antidiyabetik","Rutin bikarbonat","Hipertonik salin","Diüretik"]],
+5:[["Şiddetli preeklampside nöbet profilaksisinde ilk tercih hangisidir?","Magnezyum sülfat","Fenitoin","Diazepam","Levetirasetam","Kalsiyum glukonat"],
+["İnfantil pilor stenozunda tipik metabolik bozukluk hangisidir?","Hipokloremik hipokalemik alkaloz","Hiperkloremik asidoz","Hiperkalemik asidoz","Solunumsal asidoz","Hipernatremik asidoz"]],
+6:[["Erişkinde anafilaksinin ilk basamak tedavisi hangisidir?","İntramüsküler adrenalin","İntravenöz antihistaminik","İntravenöz kortikosteroid","Nebülize salbutamol","Subkutan adrenalin"],
+["Hemodinamisi bozuk tansiyon pnömotoraks hastasında ilk işlem hangisidir?","Acil dekompresyon","Toraks BT","Arter kan gazı beklemek","Antibiyotik","Bronkoskopi"]],
+final:[["Hiperkalemide EKG’de en erken beklenen bulgu hangisidir?","Sivri T dalgaları","U dalgası","Delta dalgası","J noktası çökmesi","Osborn dalgası"],
+["Warfarine bağlı ağır kanamada K vitaminiyle birlikte ne tercih edilir?","Protrombin kompleks konsantresi","Trombosit süspansiyonu","Albümin","Eritrosit süspansiyonu","Desmopressin"]],
+battle:[["İntrinsik faktörü hangi hücreler salgılar?","Parietal hücreler","Esas hücreler","G hücreleri","D hücreleri","Goblet hücreleri"],
+["Süzülen suyun en büyük bölümü nefronun neresinde geri emilir?","Proksimal tübül","Henle’nin çıkan kolu","Distal tübül","Toplayıcı kanal","Glomerül"]]
+};
+BANK[1].push(
+["Skafoid kırığında avasküler nekroz riski en yüksek bölüm hangisidir?","Proksimal kutup","Distal kutup","Tüberkül","Distal eklem yüzü","Lateral tüberkül yüzeyi"],
+["Fibula boynu kırığında en çok hangi sinir yaralanır?","N. fibularis communis","N. tibialis","N. femoralis","N. obturatorius","N. saphenus"],
+["Sağlıklı kalpte sağ koroner dominansta arteria interventricularis posterior hangi damardan çıkar?","A. coronaria dextra","Ramus circumflexus","Ramus interventricularis anterior","A. marginalis sinistra","A. thoracica interna"],
+["Epiploik (Winslow) foramenin ön sınırında hangi yapı bulunur?","Ligamentum hepatoduodenale","V. cava inferior","Lobus caudatus","Duodenumun üçüncü parçası","Ligamentum gastrosplenicum"],
+["Diyaframın motor innervasyonunu hangi sinir sağlar?","N. phrenicus","N. vagus","Nn. intercostales","N. accessorius","N. thoracicus longus"],
+["Kanat skapula hangi sinirin hasarında tipik olarak görülür?","N. thoracicus longus","N. thoracodorsalis","N. axillaris","N. suprascapularis","N. musculocutaneus"],
+["Dilin ön üçte ikisinden tat duyusunu hangi yapı taşır?","Chorda tympani","N. lingualisin trigeminal lifleri","N. glossopharyngeus","N. hypoglossus","N. laryngeus superior"],
+["Santral sinir sisteminde miyelini hangi hücre oluşturur?","Oligodendrosit","Schwann hücresi","Astrosit","Mikroglia","Ependim hücresi"],
+["Solunum yolunun tipik epiteli hangisidir?","Yalancı çok katlı silyalı prizmatik","Tek katlı yassı","Çok katlı keratinize yassı","Tek katlı kübik","Değişici epitel"],
+["Bazal membranın lamina densa tabakasında başlıca hangi kollajen bulunur?","Tip IV","Tip I","Tip II","Tip III","Tip VII"],
+["Havers kanalı hangi dokunun yapısında bulunur?","Kompakt kemik","Hiyalin kıkırdak","Elastik kıkırdak","Tendon","Fibröz kıkırdak"],
+["Embriyoda notokordun erişkindeki kalıntısı hangisidir?","Nucleus pulposus","Anulus fibrosus","Ligamentum flavum","Omurga cismi","Filum terminale"],
+["Nöral krest hücrelerinden hangisi gelişir?","Adrenal medulla","Adrenal korteks","Karaciğer","Böbrek","İskelet kası"],
+["İmplantasyon fertilizasyondan yaklaşık kaç gün sonra başlar?","6","1","2","14","21"],
+["DNA replikasyonunda RNA primerini hangi enzim sentezler?","Primaz","Helikaz","Ligaz","Topoizomeraz","DNA polimeraz III"],
+["Mayozda krossing over hangi evrede gerçekleşir?","Profaz I","Metafaz I","Anafaz I","Profaz II","Telofaz II"],
+["Yağ asidi beta oksidasyonu başlıca hücrenin neresinde olur?","Mitokondri matriksi","Sitozol","Golgi aygıtı","Düz endoplazmik retikulum","Çekirdek"],
+["Elektron taşıma zincirinde son elektron alıcısı hangisidir?","Oksijen","NAD+","FAD","Koenzim Q","Sitokrom c"],
+["Pentoz fosfat yolunun hız kısıtlayıcı enzimi hangisidir?","Glukoz-6-fosfat dehidrogenaz","Transketolaz","Transaldolaz","Heksokinaz","Fosfoglukonat dehidrogenaz"],
+["Açlıkta kana serbest glukoz veren karaciğerde olup kasta bulunmayan enzim hangisidir?","Glukoz-6-fosfataz","Glikojen fosforilaz","Fosfoglukomutaz","Heksokinaz","Dal kırıcı enzim"],
+["Kolesterol sentezinin hız kısıtlayıcı enzimi hangisidir?","HMG-KoA redüktaz","HMG-KoA liyaz","Skualen sentaz","Tiyolaz","Mevalonat kinaz"],
+["Kompetitif inhibitör enzim kinetiğini nasıl etkiler?","Km artar, Vmax değişmez","Km değişmez, Vmax azalır","Km ve Vmax azalır","Km azalır, Vmax artar","Km ve Vmax artar"],
+["Na+/K+ ATPaz her döngüde iyonları nasıl taşır?","3 Na+ dışarı, 2 K+ içeri","2 Na+ dışarı, 3 K+ içeri","3 Na+ içeri, 2 K+ dışarı","2 Na+ içeri, 3 K+ dışarı","1 Na+ dışarı, 1 K+ içeri"],
+["İskelet kasında Ca2+ hangi proteine bağlanarak kasılmayı başlatır?","Troponin C","Troponin I","Tropomiyozin","Kalmodulin","Titin"],
+["Nöromüsküler kavşakta salınan nörotransmitter hangisidir?","Asetilkolin","Noradrenalin","Dopamin","Glutamat","GABA"],
+["Frank-Starling yasasına göre atım hacmini artıran temel etken hangisidir?","Diyastol sonu hacmin artması","Ard yükün artması","Diyastol süresinin kısalması","Venöz dönüşün azalması","Kontraktilitenin azalması"],
+["Antidiüretik hormon toplayıcı kanalda hangi kanalın membrana yerleşmesini artırır?","Akuaporin-2","Akuaporin-1","ENaC","ROMK","CFTR"],
+["Paratiroid hormonunun böbrekteki etkisi hangisidir?","Fosfat atılımını artırır","Kalsiyum atılımını artırır","Fosfat geri emilimini artırır","1-alfa hidroksilazı baskılar","Kalsitriol yapımını azaltır"]
+);
+  BANK[2].push(
+["Akut iltihapta dokuya ilk ve yoğun olarak hangi hücre gelir?","Nötrofil","Lenfosit","Plazma hücresi","Eozinofil","Fibroblast"],
+["Lökosit yuvarlanmasında başlıca hangi molekül ailesi rol oynar?","Selektinler","İntegrinler","Kaderinler","Konneksinler","Klaudinler"],
+["Tüberküloz granülomunda tipik nekroz hangisidir?","Kazeöz","Likefaksiyon","Fibrinoid","Yağ","Koagülasyon"],
+["Apoptozun temel yürütücü enzimleri hangileridir?","Kaspazlar","Lipazlar","Amilazlar","Kinazlar","Ligazlar"],
+["Aşağıdaki proteinlerden hangisi apoptozu engeller?","Bcl-2","Bax","Bak","Sitokrom c","Kaspaz-3"],
+["Kalıcı sigara maruziyetinde bronş epitelinde görülen tipik değişiklik hangisidir?","Skuamöz metaplazi","Atrofi","Hipertrofi","Glandüler atrofi","İntestinal metaplazi"],
+["Aşırı yüklenen sol ventrikülde temel hücresel uyum hangisidir?","Hipertrofi","Hiperplazi","Metaplazi","Atrofi","Displazi"],
+["Arteriyel trombüs oluşumunda en önemli etken hangisidir?","Endotel hasarı","Venöz staz","Trombositopeni","Hipoalbüminemi","Lenfatik tıkanıklık"],
+["Derin ven trombozundan kopan emboli en sık nereye gider?","Pulmoner arterler","Serebral arterler","Koroner arterler","Renal arterler","Mezenterik arterler"],
+["Li-Fraumeni sendromunda hangi gen mutasyona uğramıştır?","TP53","RB1","APC","BRCA1","NF1"],
+["Malign tümörü benign tümörden en güvenilir biçimde ayıran özellik hangisidir?","Metastaz","Büyük boyut","Kapsül varlığı","Yavaş büyüme","İyi diferansiyasyon"],
+["Gram pozitif bakteri duvarında belirgin olan yapı hangisidir?","Kalın peptidoglikan","Dış membran","Lipopolisakkarit","Porin tabakası","Geniş periplazma"],
+["Gram negatif bakterilerde endotoksik etkiden sorumlu bölüm hangisidir?","Lipid A","O antijeni","Teikoik asit","Flajellin","Pilin"],
+["Staphylococcus aureus’u koagülaz negatif stafilokoklardan hangi test ayırır?","Koagülaz testi","Katalaz testi","Oksidaz testi","Üreaz testi","İndol testi"],
+["Streptokokları stafilokoklardan hangi test ayırır?","Katalaz testi","Koagülaz testi","Oksidaz testi","Optokin testi","Basitrasin testi"],
+["Aside dirençli boyanan bakteri hangisidir?","Mycobacterium tuberculosis","Escherichia coli","Neisseria meningitidis","Streptococcus pyogenes","Vibrio cholerae"],
+["Kolera toksininin temel etkisi hangisidir?","Hücre içi cAMP artışı","Protein sentezinin durması","Asetilkolin salınımının engellenmesi","cGMP azalması","Hücre zarının parçalanması"],
+["Botulinum toksini hangi olayı engeller?","Asetilkolin salınımı","GABA yıkımı","Asetilkolin yıkımı","Noradrenalin geri alımı","Dopamin sentezi"],
+["HIV’in CD4 ile birlikte kullandığı başlıca koreseptörler hangileridir?","CCR5 ve CXCR4","CD3 ve CD8","CD19 ve CD21","CD14 ve TLR4","CD28 ve CTLA-4"],
+["Sıtmanın en ağır formuna en sık hangi tür neden olur?","Plasmodium falciparum","Plasmodium vivax","Plasmodium ovale","Plasmodium malariae","Babesia microti"],
+["Plasentadan fetüse geçen immünoglobulin hangisidir?","IgG","IgM","IgA","IgE","IgD"],
+["Primer immün yanıtta ilk yükselen antikor hangisidir?","IgM","IgG","IgA","IgE","IgD"],
+["MHC sınıf I ile sunulan antijeni hangi hücre tanır?","CD8+ T lenfosit","CD4+ T lenfosit","B lenfosit","Nötrofil","Eritrosit"],
+["Tip I aşırı duyarlılıkta temel antikor hangisidir?","IgE","IgG","IgM","IgA","IgD"],
+["Tüberkülin deri testi hangi aşırı duyarlılık tipidir?","Tip IV","Tip I","Tip II","Tip III","Anafilaktoid"],
+["Komplemanın membran atak kompleksi hangi bileşenlerden oluşur?","C5b–C9","C1–C4","C3a–C5a","C2b–C4a","C1q–C3a"],
+["EKG’de P dalgası neyi gösterir?","Atriyum depolarizasyonu","Ventrikül depolarizasyonu","Ventrikül repolarizasyonu","AV düğüm repolarizasyonu","His demeti repolarizasyonu"],
+["Glomerüler filtrasyon hızını ölçmede altın standart madde hangisidir?","İnülin","Glukoz","PAH","Üre","Sodyum"],
+["Efferent arteriyol hafif daralırsa glomerüler filtrasyon hızı nasıl değişir?","Artar","Azalır","Sıfırlanır","Her zaman değişmez","Önce sıfırlanıp sabit kalır"],
+["Santral kemoreseptörler için en güçlü uyarı hangisidir?","PaCO2 artışı","PaO2’nin hafif düşmesi","Hemoglobin azalması","PaCO2 düşüşü","Karboksihemoglobin artışı"],
+["Karbondioksit kanda en çok hangi biçimde taşınır?","Bikarbonat","Çözünmüş gaz","Karbaminohemoglobin","Karbonat","Karbonmonoksit"],
+["Midede asit salgısını baskılayan hormon hangisidir?","Somatostatin","Gastrin","Histamin","Asetilkolin","Ghrelin"],
+["Safra kesesinin kasılmasını en güçlü uyaran hormon hangisidir?","Kolesistokinin","Sekretin","Gastrin","Somatostatin","Motilin"],
+["İnsülin salgılayan hücreler hangileridir?","Pankreas beta hücreleri","Alfa hücreleri","Delta hücreleri","PP hücreleri","Asiner hücreler"],
+["Ovülasyonu doğrudan tetikleyen hormonal olay hangisidir?","LH piki","Progesteron düşüşü","Prolaktin piki","hCG artışı","FSH’nin tamamen baskılanması"],
+["Parasempatik uyarının kalpteki başlıca etkisi hangisidir?","Kalp hızını azaltması","Kalp hızını artırması","Ventrikül kasılmasını belirgin artırması","AV iletiyi hızlandırması","Koroner arterleri tıkaması"],
+["Myastenia graviste antikorlar en sık neyi hedefler?","Asetilkolin reseptörü","Voltaj kapılı Ca2+ kanalı","Miyelin","Troponin","Dopamin reseptörü"],
+["Herediter sferositozda bozukluk başlıca nerededir?","Eritrosit zar iskeleti","Globin geni","Hem sentezi","Demir emilimi","DNA sentezi"]
+);
+  BANK[3].push(
+["Aspirin trombosit agregasyonunu hangi mekanizmayla baskılar?","COX enzimini geri dönüşümsüz inhibe eder","COX enzimini geri dönüşümlü inhibe eder","P2Y12 reseptörünü bloke eder","GP IIb/IIIa reseptörünü bloke eder","Trombini doğrudan inhibe eder"],
+["Klopidogrelin hedefi hangisidir?","P2Y12 reseptörü","GP IIb/IIIa","Trombin","Faktör Xa","COX-1"],
+["Heparinin temel etki mekanizması hangisidir?","Antitrombin etkinliğini artırır","K vitamini epoksit redüktazı inhibe eder","Plazminojeni aktive eder","P2Y12’yi bloke eder","Fibrini doğrudan parçalar"],
+["Warfarin tedavisinin izlenmesinde hangi test kullanılır?","INR","aPTT","Kanama zamanı","Trombin zamanı","D-dimer"],
+["Fraksiyone olmayan heparinin antidotu hangisidir?","Protamin sülfat","K vitamini","İdarusizumab","N-asetilsistein","Traneksamik asit"],
+["Dabigatranın özgül antidotu hangisidir?","İdarusizumab","Andeksanet alfa","Protamin","Flumazenil","Fomepizol"],
+["Opioid zehirlenmesinde kullanılan antidot hangisidir?","Nalokson","Flumazenil","Atropin","Deferoksamin","Pralidoksim"],
+["Organofosfat zehirlenmesinde muskarinik belirtiler için ilk verilecek ilaç hangisidir?","Atropin","Neostigmin","Fizostigmin","Propranolol","Pilokarpin"],
+["Demir zehirlenmesinde kullanılan şelatör hangisidir?","Deferoksamin","Penisilamin","Dimerkaprol","EDTA","Metilen mavisi"],
+["Metanol zehirlenmesinde alkol dehidrogenazı inhibe eden antidot hangisidir?","Fomepizol","Disülfiram","Flumazenil","Nalokson","Atropin"],
+["Beta laktam antibiyotikler neyi engeller?","Hücre duvarı çapraz bağlanmasını","30S ribozom işlevini","DNA giraz etkinliğini","Folat sentezini","RNA polimerazı"],
+["Florokinolonların hedefi hangisidir?","DNA giraz ve topoizomeraz IV","RNA polimeraz","50S ribozom","Peptidoglikan öncülü","Dihidropteroat sentaz"],
+["Aminoglikozidlerin tipik yan etkisi hangisidir?","Ototoksisite ve nefrotoksisite","Gingival hiperplazi","Tendon kopması","Gri bebek sendromu","Diş renginde değişme"],
+["Rifampisinin etki mekanizması hangisidir?","Bakteriyel RNA polimerazı inhibe eder","DNA girazı inhibe eder","Mikolik asit sentezini engeller","30S alt birimine bağlanır","Folat sentezini engeller"],
+["İzoniazide bağlı nöropatiyi önlemek için ne verilir?","Piridoksin","Tiamin","Folik asit","Kobalamin","Niasin"],
+["MRSA bakteriyemisinde başlıca tercih edilen ilaçlardan biri hangisidir?","Vankomisin","Amoksisilin","Sefazolin","Oksasilin","Aztreonam"],
+["Metforminin temel etkisi hangisidir?","Hepatik glukoz üretimini azaltır","İnsülin salgısını doğrudan artırır","Bağırsakta alfa glukozidazı inhibe eder","SGLT2’yi inhibe eder","DPP-4’ü inhibe eder"],
+["Loop diüretikleri hangi taşıyıcıyı inhibe eder?","Na-K-2Cl","Na-Cl","ENaC","Na-glukoz","Karbonik anhidraz"],
+["Hiperkalemiye yol açabilen diüretik hangisidir?","Spironolakton","Furosemid","Hidroklorotiyazid","Asetazolamid","Bumetanid"],
+["Astım atağında ilk basamak bronkodilatör hangisidir?","Kısa etkili beta-2 agonist","Montelukast","İnhale kromolin","Uzun etkili antikolinerjik tek başına","Oral antihistaminik"],
+["Sol kalp yetmezliğine en özgü yakınmalardan biri hangisidir?","Ortopne","Asit","Hepatomegali","Boyun ven dolgunluğu","Pretibial ödem"],
+["Aort darlığında tipik üfürüm hangisidir?","Karotislere yayılan sistolik ejeksiyon üfürümü","Apekste diyastolik rulman","Aksillaya yayılan pansistolik üfürüm","Erken diyastolik dekreşendo üfürüm","Sürekli makine üfürümü"],
+["Mitral yetmezliğinde üfürüm tipik olarak nereye yayılır?","Aksillaya","Karotislere","Sağ kasığa","Sağ omuza","Umbilikusa"],
+["Lober pnömonide konsolidasyon alanında beklenen bulgu hangisidir?","Vokal fremitus artışı","Hipersonorite","Solunum seslerinin tamamen normal olması","Vokal fremitus azalması","Trakeanın karşı tarafa itilmesi"],
+["Büyük plevral efüzyonda perküsyonda ne duyulur?","Matite","Timpanizm","Hipersonorite","Normal sonorite","Metalik timpan ses"],
+["Obstrüktif akciğer hastalığında tipik spirometri bulgusu hangisidir?","FEV1/FVC azalması","FEV1/FVC artışı","TLC’nin zorunlu azalması","RV’nin zorunlu azalması","FEV1’in artması"],
+["Demir eksikliği anemisinde en erken azalan laboratuvar göstergesi genellikle hangisidir?","Ferritin","Hemoglobin","MCV","Hematokrit","MCHC"],
+["Megaloblastik anemi ve nörolojik bulgular birlikteyse öncelikle hangi eksiklik düşünülür?","B12 vitamini","Folat","Demir","C vitamini","K vitamini"],
+["Primer hipotiroidide tipik laboratuvar sonucu hangisidir?","TSH yüksek, serbest T4 düşük","TSH düşük, serbest T4 yüksek","TSH düşük, serbest T4 düşük","TSH normal, serbest T4 yüksek","TSH düşük, serbest T4 normal"],
+["Nefrotik sendromun temel bulgusu hangisidir?","Ağır proteinüri","Eritrosit silendirleri","Belirgin piyüri","Glukozüri","Bilirubinüri"],
+["Glomerüler kanamayı en güçlü düşündüren idrar bulgusu hangisidir?","Eritrosit silendirleri","Hyalen silendir","Skuamöz epitel","Oksalat kristali","Bakteriüri"],
+["Tıkanma sarılığında belirgin yükselmesi beklenen enzim hangisidir?","Alkalen fosfataz","Amilaz","Kreatin kinaz","Troponin","Asit fosfataz"],
+["Akut pankreatit tanısında amilazdan daha özgül enzim hangisidir?","Lipaz","ALT","LDH","AST","Kreatin kinaz"],
+["Miyokart hasarı için en özgül biyobelirteç hangisidir?","Kardiyak troponin","Miyoglobin","LDH","AST","Total kreatin kinaz"],
+["Septik şokun erken döneminde tipik hemodinamik bulgu hangisidir?","Sistemik vasküler direnç azalması","Sistemik vasküler direnç artışı","Her zaman düşük kalp debisi","Pulmoner kapiller basınçta belirgin artış","Kan laktatında zorunlu azalma"],
+["Kompanse edilmemiş diyabetik ketoasidozda asit-baz bozukluğu hangisidir?","Yüksek anyon açıklı metabolik asidoz","Normal anyon açıklı metabolik asidoz","Metabolik alkaloz","Solunumsal asidoz","Solunumsal alkaloz"],
+["Uzun süren kusmada beklenen asit-baz bozukluğu hangisidir?","Metabolik alkaloz","Metabolik asidoz","Solunumsal asidoz","Solunumsal alkaloz","Yüksek anyon açıklı asidoz"]
+);
+  BANK[4].push(
+["Kararsız hemodinamili atriyal fibrilasyonda ilk tedavi hangisidir?","Senkronize kardiyoversiyon","Oral digoksin","Yalnız aspirin","Holter takibi","Senkronize olmayan düşük enerjili şok"],
+["Nabızsız ventriküler fibrilasyonda CPR ile birlikte öncelikli girişim hangisidir?","Defibrilasyon","Senkronize kardiyoversiyon","Atropin","Adenozin","Transkutan pacing"],
+["Stabil, düzenli, dar QRS’li SVT’de vagal manevra başarısızsa ilk ilaç hangisidir?","Adenozin","Lidokain","Atropin","Dopamin","Magnezyum"],
+["Kalp tamponadında Beck triadı hangisidir?","Hipotansiyon, boyun ven dolgunluğu, derinden gelen kalp sesleri","Hipertansiyon, bradikardi, düzensiz solunum","Ateş, sarılık, sağ üst kadran ağrısı","Hematüri, yan ağrısı, kitle","Ateş, üfürüm, splenomegali"],
+["Akut perikarditte tipik EKG bulgusu hangisidir?","Yaygın ST yükselmesi ve PR çökmesi","Tek damar alanında Q dalgası","Delta dalgası","Uzamış PR ve düşen QRS","V1’de epsilon dalgası"],
+["Enfektif endokardit şüphesinde antibiyotikten önce ne alınmalıdır?","Kan kültürleri","Balgam kültürü","Beyin omurilik sıvısı","Dışkı kültürü","Kemik iliği örneği"],
+["KOAH tanısını doğrulayan test hangisidir?","Bronkodilatör sonrası spirometri","Akciğer grafisi","Arter kan gazı","Balgam kültürü","Nabız oksimetresi"],
+["Stabil KOAH’ta sağkalımı artırdığı gösterilen yaklaşımlardan biri hangisidir?","Ağır hipoksemide uzun süreli oksijen","Rutin antitüssif","Sürekli antibiyotik her hastada","Sedatif kullanımı","Rutin mukolitik tek başına"],
+["Pulmoner emboli olasılığı yüksek, stabil ve böbrek işlevi normal hastada tercih edilen görüntüleme hangisidir?","BT pulmoner anjiyografi","Akciğer grafisi","Spirometri","Batın ultrasonografisi","Bronkoskopi"],
+["Aktif akciğer tüberkülozunun başlangıç tedavisi hangisidir?","İzoniazid, rifampisin, pirazinamid, etambutol","Yalnız izoniazid","Amoksisilin ve klaritromisin","Rifampisin ve seftriakson","Streptomisin tek başına"],
+["Üst GİS kanaması olan hastada ilk öncelik hangisidir?","Hemodinamik stabilizasyon","Hemen baryumlu grafi","Kolonoskopi","Oral demir","Helicobacter testi"],
+["Sirozlu hastada varis kanaması şüphesinde endoskopiyle birlikte hangi tedavi başlanır?","Vazoaktif ilaç ve antibiyotik","NSAİİ ve sıvı","Antikoagülan","Yalnız demir","Laksatif ve aspirin"],
+["Spontan bakteriyel peritonit tanısında asit sıvısı nötrofil eşiği kaçtır?","250/mm³ ve üzeri","25/mm³","50/mm³","100/mm³","Yalnız 1000/mm³ üzeri"],
+["Hepatik ensefalopatide ilk basamak ilaç hangisidir?","Laktuloz","Diazepam","Loperamid","Morfin","Furosemid"],
+["Akut apandisitte erişkinde standart kesin tedavilerden hangisi kabul edilir?","Apendektomi","Yalnız ağrı kesici","Lavman","Laksatif","Kolonoskopi"],
+["Akut kolesistitte ilk tercih görüntüleme hangisidir?","Ultrasonografi","Düz karın grafisi","Kolonoskopi","Baryumlu grafi","Sintilografi her hastada ilk adım"],
+["Charcot triadı hangi hastalığı düşündürür?","Akut kolanjit","Akut apandisit","Akut pankreatit","Divertikülit","Mezenter iskemisi"],
+["Mekanik ince bağırsak tıkanıklığının erişkinde en sık nedeni hangisidir?","Ameliyat sonrası yapışıklıklar","Safra taşı","Volvulus","İnvajinasyon","Yabancı cisim"],
+["Muayene bulgusuyla orantısız şiddetli karın ağrısı neyi düşündürmelidir?","Akut mezenter iskemisi","Basit kabızlık","Hemoroid","Gastroözofageal reflü","İrritabl bağırsak sendromu"],
+["Strangüle fıtıkta doğru yaklaşım hangisidir?","Acil cerrahi","Elektif takip","Sıcak uygulama","Fıtık bağı","Zorlayarak redüksiyon"],
+["Şiddetli hiperkalemide EKG değişikliği varsa ilk ilaç hangisidir?","İntravenöz kalsiyum","Oral reçine","Spironolakton","Potasyum klorür","ACE inhibitörü"],
+["Ağır semptomatik hiponatremide ilk tedavi hangisidir?","Kontrollü hipertonik salin","Serbest su","%5 dekstroz","Yalnız tuz kısıtlaması","Desmopressin tek başına"],
+["Adrenal krizde gecikmeden verilmesi gereken ilaç hangisidir?","Hidrokortizon","İnsülin","Levotiroksin","Fludrokortizon tek başına","Propranolol"],
+["Tiroid fırtınasında iyot ne zaman verilmelidir?","Tiyonamidden en az bir saat sonra","Tiyonamidden bir gün önce","Tiyonamid yerine","Yalnız taburculukta","İlk ilaç olarak tek başına"],
+["Akut iskemik inmeden şüphelenildiğinde ilk görüntüleme hangisidir?","Kontrastsız beyin BT","Kafa grafisi","EEG","Karotis anjiyografisi her hastada ilk","Lomber BT"],
+["Bakteriyel menenjit şüphesinde tedavi için doğru ilke hangisidir?","Antibiyotik geciktirilmeden başlanır","Kültür sonucu beklenir","Yalnız ateş düşürücü verilir","Üç gün gözlenir","Önce her hastada MR beklenir"],
+["Status epileptikusta ilk basamak ilaç grubu hangisidir?","Benzodiazepinler","Antipsikotikler","Opioidler","Beta blokerler","Antidepresanlar"],
+["Dev hücreli arteritte görme kaybı riski varsa ne yapılır?","Hemen glukokortikoid başlanır","Biyopsi sonucu beklenir","Yalnız parasetamol verilir","Antibiyotik başlanır","Bir ay izlenir"],
+["Akut gut atağında eklem sıvısında ne görülür?","Negatif çift kırıcı iğne kristaller","Pozitif çift kırıcı rombik kristaller","Kalsiyum oksalat","Kolesterol kristali","Sistin kristali"],
+["Sistemik lupus için özgüllüğü yüksek antikor hangisidir?","Anti-Sm","Romatoid faktör","ANCA","Anti-sentromer","Anti-CCP"],
+["Romatoid artrit için özgüllüğü yüksek antikor hangisidir?","Anti-CCP","ANA","Anti-histon","Anti-Ro","ASO"],
+["Tümör lizis sendromunda beklenen bulgu hangisidir?","Hiperürisemi","Hipokalemi","Hipofosfatemi","Hiperkalsemi","Hipoürisemi"],
+["Febril nötropenide doğru yaklaşım hangisidir?","Hızla geniş spektrumlu antibiyotik","Kültür sonucunu beklemek","Yalnız ateş düşürücü","Evde takip her hastada","Yalnız antiviral"],
+["Açık pnömotoraksta ilk girişim hangisidir?","Üç kenarı kapalı pansuman","Yaraya tampon sokmak","Dört kenarı kapatıp bırakmak","Bronkoskopi","Oral analjezik"],
+["Travma hastasında birincil bakıda ağır dış kanamadan sonra ilk değerlendirilen nedir?","Hava yolu","Ekstremite grafisi","Nörolojik öykü","Tetanoz aşısı","Batın BT"],
+["Yanıkta vücut yüzeyini erişkinde hızlı hesaplama yöntemi hangisidir?","Dokuzlar kuralı","Glasgow skalası","Apgar skoru","Child-Pugh skoru","Wells skoru"],
+["Kompartman sendromunun erken ve önemli bulgusu hangisidir?","Pasif germeyle artan orantısız ağrı","Nabız kaybı","Gangren","Tam felç","Ağrının kaybolması"],
+["Kompartman sendromunda kesin tedavi hangisidir?","Fasyotomi","Alçı sıkılaştırma","Sıcak uygulama","Elastik bandaj","Masaj"]
+);
+  BANK[5].push(
+["Ektopik gebeliğin en sık yerleşim yeri hangisidir?","Tubanın ampulla bölümü","Serviks","Over","Karın boşluğu","Tubanın interstisyel bölümü"],
+["Ağrısız, parlak kırmızı üçüncü trimester kanaması öncelikle neyi düşündürür?","Plasenta previa","Plasenta dekolmanı","Uterus rüptürü","Ektopik gebelik","Koryoamniyonit"],
+["Plasenta previa şüphesinde yer belirlenmeden önce hangisinden kaçınılmalıdır?","Parmakla vajinal muayene","Transvajinal ultrasonografi","Damar yolu açılması","Fetal kalp takibi","Tam kan sayımı"],
+["Doğum sonu kanamanın en sık nedeni hangisidir?","Uterus atonisi","Servikal yırtık","Plasenta retansiyonu","Koagülopati","Uterus inversiyonu"],
+["Uterus atonisinde ilk tercih uterotonik hangisidir?","Oksitosin","Terbutalin","Nifedipin","Magnezyum sülfat","Atosiban"],
+["Rh negatif, duyarlanmamış gebede antenatal anti-D profilaksisi genellikle kaçıncı haftada yapılır?","28","8","16","36","40"],
+["Nöral tüp defektini önlemek için gebelik öncesi hangi vitamin önerilir?","Folik asit","A vitamini","E vitamini","K vitamini","C vitamini"],
+["Polikistik over sendromunda tipik bulgu kümesi hangisidir?","Oligo-anovülasyon ve hiperandrojenizm","Amenore ve düşük androjen","Menoraji ve hipotansiyon","Galaktore ve hipertiroidi","Ateş ve pelvik kitle"],
+["Serviks kanseriyle en güçlü ilişkili etken hangisidir?","Yüksek riskli HPV","HSV-1","Candida albicans","Trichomonas vaginalis","EBV"],
+["Postmenopozal kanamada öncelikle dışlanması gereken hastalık hangisidir?","Endometriyum kanseri","Over kisti rüptürü","Ektopik gebelik","Endometriozis","Mittelschmerz"],
+["Apgar skorunda aşağıdakilerden hangisi değerlendirilmez?","Kan basıncı","Kalp hızı","Solunum çabası","Kas tonusu","Cilt rengi"],
+["Yaşamın ilk 24 saatinde görülen sarılık nasıl değerlendirilir?","Patolojik kabul edilir","Fizyolojik kabul edilir","Takip gerektirmez","Anne sütüne bağlı kesin tanıdır","Yalnız güneş ışığı önerilir"],
+["Sağlıklı bebekte yalnız anne sütü ne kadar süre önerilir?","İlk 6 ay","İlk 1 ay","İlk 2 ay","İlk 9 ay","İlk 12 ay"],
+["Krup hastalığının en sık etkeni hangisidir?","Parainfluenza virüsü","Rotavirüs","Adenovirüs tip 40","EBV","Haemophilus ducreyi"],
+["Akut bronşiyolitin en sık etkeni hangisidir?","Respiratuvar sinsityal virüs","Kızamık virüsü","Rotavirüs","Parvovirüs B19","HSV"],
+["Çocukta beş günden uzun ateş, konjunktivit ve çilek dili neyi düşündürür?","Kawasaki hastalığı","Suçiçeği","Kabakulak","Roseola","Boğmaca"],
+["Kawasaki hastalığının en önemli komplikasyonu hangisidir?","Koroner arter anevrizması","Katarakt","Pankreatit","Böbrek taşı","Pnömotoraks"],
+["İnvajinasyonda tipik dışkı görünümü hangisidir?","Çilek jölesi benzeri","Pirinç suyu","Akolik","Yağlı","Keçi pisliği benzeri"],
+["Koplik lekeleri hangi hastalığa özgüdür?","Kızamık","Kızamıkçık","Kızıl","Suçiçeği","Kabakulak"],
+["Çocukta dehidratasyonda şok bulguları varsa ilk tedavi hangisidir?","İzotonik sıvı bolusu","Serbest su","Antidiyareik","Oral antibiyotik","Hipotonik sıvı"],
+["Majör depresyon tanısı için belirtiler en az ne kadar sürmelidir?","2 hafta","2 gün","1 hafta","2 ay","1 yıl"],
+["Lityum tedavisinde düzenli olarak hangi işlevler izlenmelidir?","Böbrek ve tiroid","Yalnız karaciğer","Yalnız akciğer","İşitme ve tat","Yalnız pankreas"],
+["Klozapin kullanımında zorunlu izlem hangisidir?","Mutlak nötrofil sayısı","INR","Amilaz","Troponin dışında hiçbir test","Serum bakırı"],
+["Ateş, rijidite ve bilinç değişikliği antipsikotik kullanan hastada neyi düşündürür?","Nöroleptik malign sendrom","Akatizi","Tardif diskinezi","Panik atak","Distimi"],
+["Deliryumu demanstan en iyi ayıran özellik hangisidir?","Akut başlangıç ve dalgalı dikkat bozukluğu","Yıllar süren yavaş ilerleme","Yalnız uzak bellek kaybı","İleri yaş","Depresif duygudurum"],
+["Parkinson hastalığında temel patoloji hangisidir?","Substantia nigrada dopaminerjik nöron kaybı","Ön boynuz hücre kaybı","Periferik miyelin kaybı","Kaudatta yalnız GABA artışı","Serebellar tümör"],
+["Guillain-Barré sendromunda tipik BOS bulgusu hangisidir?","Albüminositolojik dissosiasyon","Yoğun nötrofili","Çok düşük glukoz","Gram pozitif koklar","Ksantokromi zorunluluğu"],
+["Gök gürültüsü tarzında ani şiddetli baş ağrısında öncelikle ne düşünülür?","Subaraknoid kanama","Gerilim baş ağrısı","Sinüzit","Küme baş ağrısı","İlaç aşırı kullanım baş ağrısı"],
+["Üst motor nöron lezyonunda hangi bulgu beklenir?","Babinski pozitifliği","Fasikülasyon","Hiporefleksi","Erken belirgin atrofi","Flask tonusun kalıcı olması"],
+["Akut açı kapanması glokomunda tipik bulgu hangisidir?","Ağrılı kırmızı göz ve sabit orta dilate pupil","Ağrısız kaşıntılı göz","Miyotik pupil ve normal basınç","Yalnız göz kapağı şişliği","Uzun süreli ağrısız kuruluk"],
+["Gözde kimyasal yanıkta ilk yapılacak işlem hangisidir?","Hemen bol sıvıyla yıkamak","Görme keskinliğini beklemek","Gözü kapatmak","Nötralizan asit damlatmak","Tomografi çekmek"],
+["Ani, ağrısız, perde inmesi gibi görme kaybı neyi düşündürür?","Retina dekolmanı","Konjunktivit","Blefarit","Presbiyopi","Arpacık"],
+["Burun kanamalarının çoğu hangi bölgeden kaynaklanır?","Kiesselbach pleksusu","Sfenopalatin ganglion","Östaki ağzı","Alt konka arkası","Larinks"],
+["Ani sensörinöral işitme kaybında doğru yaklaşım hangisidir?","Acil KBB değerlendirmesi","Bir yıl izlem","Yalnız kulak yıkama","Yalnız burun spreyi","Tedavisiz bekleme"],
+["Psoriasisin tipik lezyonu hangisidir?","Gümüşi skuamlı eritemli plak","Dermatomal vezikül","Bal rengi kurut","Geçici ürtika plağı","İncimsi nodül"],
+["Melanom şüphesinde tercih edilen tanı yöntemi hangisidir?","Eksizyonel biyopsi","Kriyoterapi","Topikal steroid","Lazer ablasyonu","Koterizasyon"],
+["Dermatomal ağrılı veziküller hangi hastalığı düşündürür?","Herpes zoster","İmpetigo","Uyuz","Tinea corporis","Rozasea"],
+["Gece artan kaşıntı ve parmak aralarında tüneller neyi düşündürür?","Uyuz","Psoriasis","Vitiligo","Akne","Erizipel"]
+);
+  BANK[6].push(
+["Erişkinde temel yaşam desteğinde göğüs basısı hızı dakikada kaç olmalıdır?","100–120","60–80","80–90","130–150","150–180"],
+["Erişkinde göğüs basısı derinliği ne olmalıdır?","5–6 cm","1–2 cm","2–3 cm","7–8 cm","8–10 cm"],
+["İleri hava yolu olmayan erişkinde bası/solunum oranı nedir?","30:2","15:2","5:1","3:1","50:2"],
+["Şoklanamayan ritimle arrestte mümkün olan en erken verilecek ilaç hangisidir?","Adrenalin","Amiodaron","Adenozin","Digoksin","Kalsiyum rutin olarak"],
+["Bilinci kapalı hastada ilk hipoglisemi şüphesinde ne yapılır?","Kapiller glukoz hemen ölçülür","EEG beklenir","Ağızdan şekerli su verilir","HbA1c istenir","Yalnız gözlenir"],
+["Damar yolu olan ağır hipoglisemik hastada tedavi hangisidir?","İntravenöz dekstroz","Oral meyve suyu","İnsülin","Metformin","Serbest su"],
+["Karbonmonoksit zehirlenmesinde ilk tedavi hangisidir?","Yüksek akımlı %100 oksijen","Oda havası","Nalokson","Atropin","Aktif kömür"],
+["Karbonmonoksit zehirlenmesinde standart nabız oksimetresi için doğru olan hangisidir?","Satürasyonu yanıltıcı biçimde normal gösterebilir","COHb düzeyini kesin ölçer","Her zaman çok düşük gösterir","Tanıyı tek başına dışlar","Hiç sinyal vermez"],
+["Aktif kömürün etkisiz olduğu maddelerden biri hangisidir?","Lityum","Teofilin","Karbamazepin","Fenobarbital","Parasetamol"],
+["Hipotermik hastada EKG’de hangi dalga görülebilir?","Osborn dalgası","Delta dalgası","Epsilon dalgası","Flutter dalgası","Wellens dalgası"],
+["Sıcak çarpmasında öncelikli tedavi hangisidir?","Hızlı aktif soğutma","Yalnız parasetamol","Antibiyotik","Sıcak sıvı","Battaniye ile sarma"],
+["Glasgow Koma Skalasının en düşük puanı kaçtır?","3","0","1","5","8"],
+["Sepsis şüphesinde hipotansiyonda ilk seçilecek sıvı hangisidir?","Dengeli kristalloid","%5 dekstroz","Hipotonik salin","Serbest su","Hidroksietil nişasta"],
+["Septik şokta ilk tercih vazopressör hangisidir?","Noradrenalin","Dopamin","Dobutamin","Fenilefrin","İzoprenalin"],
+["Birincil korumaya örnek hangisidir?","Aşılama","Pap smear taraması","Mamografi","İnme rehabilitasyonu","Diyabetik ayak bakımı"],
+["İkincil korumanın temel amacı nedir?","Hastalığı erken saptamak","Risk etkeniyle karşılaşmayı önlemek","Sakatlığı rehabilite etmek","Yalnız sağlık harcamasını ölçmek","Gereksiz tedaviyi artırmak"],
+["Duyarlılığı yüksek bir testin negatif sonucu en çok neye yarar?","Hastalığı dışlamaya","Hastalığı kesinleştirmeye","İnsidansı ölçmeye","Nedenselliği göstermeye","Tedavi etkisini ölçmeye"],
+["Özgüllük neyi ifade eder?","Sağlamlarda testin negatif çıkma oranını","Hastalarda testin pozitif çıkma oranını","Pozitiflerde hasta olma oranını","Negatiflerde sağlam olma oranını","Toplumda hasta oranını"],
+["Prevalans artınca, test özellikleri sabitken ne artar?","Pozitif öngörü değeri","Duyarlılık","Özgüllük","Negatif öngörü değeri","Testin tekrarlanabilirliği"],
+["Nedensellik için en güçlü kanıtı genellikle hangi tekil çalışma tasarımı sağlar?","Randomize kontrollü çalışma","Olgu sunumu","Kesitsel çalışma","Ekolojik çalışma","Olgu serisi"],
+["Nadir bir hastalığın risk etkenlerini araştırmaya en uygun tasarım hangisidir?","Vaka-kontrol","Prospektif kohort","Kesitsel","Olgu sunumu","Randomize kontrollü"],
+["Vaka-kontrol çalışmasında temel ilişki ölçütü hangisidir?","Odds oranı","İnsidans hızı","Atak hızı","Fatalite hızı","Prevalans hızı"],
+["Mutlak risk azalması %5 ise tedavi için gerekli hasta sayısı (NNT) kaçtır?","20","5","10","50","95"],
+["İnsidans neyi gösterir?","Belirli sürede ortaya çıkan yeni vakaları","Tüm mevcut vakaları","Yalnız ölümleri","Yalnız tedavi edilenleri","Hastalığın ortalama süresini"],
+["BCG aşısı hangi tip aşıdır?","Canlı zayıflatılmış","İnaktive","Toksoid","Konjuge","mRNA"],
+["Aşağıdakilerden hangisi toksoid aşıdır?","Tetanoz","Kızamık","Suçiçeği","BCG","Kızamıkçık"],
+["Gebelikte genel olarak kontrendike olan aşı hangisidir?","Kızamık-kızamıkçık-kabakulak","İnaktif influenza","Tdap","Tetanoz toksoidi","İnaktif hepatit B"],
+["Kanla bulaşma açısından iğne batmasından hemen sonra ne yapılmalıdır?","Yara su ve sabunla yıkanmalı","Yara emilmeli","Güçlü çamaşır suyu enjekte edilmeli","Kesi yapılmalı","Ertesi gün beklenmeli"],
+["Hava yoluyla bulaşan tüberküloz için sağlık çalışanı ne kullanmalıdır?","N95 veya eşdeğeri solunum maskesi","Yalnız cerrahi bone","Yalnız eldiven","Bez maske","Yalnız yüz siperi"],
+["Clostridioides difficile sporlarına karşı el hijyeninde ne tercih edilir?","Su ve sabunla yıkama","Yalnız alkollü el antiseptiği","Yalnız kuru havlu","Eldiven üstüne alkol","El kremi"],
+["Bilgilendirilmiş onamın temel unsurlarından biri hangisidir?","Gönüllülük","Hastaya baskı yapılması","Risklerin gizlenmesi","Seçeneklerin saklanması","Yalnız yakınının imzası"],
+["Kötü haber vermede SPIKES protokolündeki S’lerden ilki neyi ifade eder?","Görüşme ortamını hazırlamayı","Tedaviyi hemen başlatmayı","Faturayı bildirmeyi","Taburculuğu planlamayı","Tetkik istemeyi"],
+["Yaşlı hastada çoklu ilaç kullanımında ilk adımlardan biri hangisidir?","Tüm ilaçları gözden geçirmek","Her yakınmaya yeni ilaç eklemek","Tüm ilaçları birden kesmek","Dozları iki katına çıkarmak","Bitkisel ürünleri yok saymak"],
+["Sigarayı bırakmada en etkili ilaçlardan biri hangisidir?","Vareniklin","Propranolol","Metoklopramid","Loratadin","Omeprazol"],
+["Gebelikte kullanımı kontrendike olan antihipertansif grup hangisidir?","ACE inhibitörleri","Metildopa","Labetalol","Nifedipin","Hidralazin"],
+["Böbrek yetmezliğinde birikerek laktik asidoz riskini artırabilen ilaç hangisidir?","Metformin","Levotiroksin","Amlodipin","Linagliptin","Parasetamol"],
+["Ani başlayan soğuk, soluk, ağrılı ve nabızsız bacak neyi düşündürür?","Akut arter tıkanıklığı","Derin ven trombozu","Selülit","Lenfödem","Diz osteoartriti"],
+["Testis torsiyonu şüphesinde doğru yaklaşım hangisidir?","Acil cerrahi değerlendirme","Bir hafta antibiyotik","Ertesi gün kontrol","Yalnız sıcak uygulama","Elektif MR beklemek"]
+);
+  BANK.final.push(
+["Uncus herniasyonunda ilk olarak hangi sinirin basısı beklenir?","N. oculomotorius","N. trochlearis","N. abducens","N. facialis","N. vagus"],
+["Üreter pelviste hangi yapının altından geçer?","A. uterina","A. ovarica","V. renalis","A. mesenterica inferior","Lig. teres uteri"],
+["Von Gierke hastalığında eksik enzim hangisidir?","Glukoz-6-fosfataz","Asit alfa glukozidaz","Kas fosforilazı","Dal kırıcı enzim","Dallandırıcı enzim"],
+["Kistik fibrozda temel bozukluk hangi iyonun kanalındadır?","Klorür","Potasyum","Kalsiyum","Magnezyum","Demir"],
+["Philadelphia kromozomu hangi füzyon genini oluşturur?","BCR-ABL1","PML-RARA","MYC-IGH","BCL2-IGH","EWSR1-FLI1"],
+["Reed-Sternberg hücresi hangi hastalık için tipiktir?","Hodgkin lenfoma","Multipl miyelom","Kronik lenfositik lösemi","Burkitt lenfoma","Esansiyel trombositemi"],
+["Amiloid birikimi Kongo kırmızısı ve polarize ışıkta nasıl görünür?","Elma yeşili çift kırıcılık","Parlak mavi","Siyah granüller","Mor kristaller","Turuncu floresans"],
+["Amiodaronun bilinen yan etkilerinden biri hangisidir?","Pulmoner fibrozis","Gingival hiperplazi","Agranülositoz dışında etkisizlik","Tendon kopması","Hemorajik sistit"],
+["Siklofosfamide bağlı hemorajik sistiti önlemek için ne kullanılır?","Mesna","Lökovorin","Deksrazoksan","Amifostin","Filgrastim"],
+["Metotreksat toksisitesinde kurtarma tedavisi hangisidir?","Lökovorin","Mesna","Piridoksin","K vitamini","Protamin"],
+["Digoksin toksisitesini kolaylaştıran elektrolit bozukluğu hangisidir?","Hipokalemi","Hiperkalsemi dışında hiçbiri","Hipernatremi","Hipofosfatemi","Hiperkloremi"],
+["Wolff-Parkinson-White sendromunda tipik EKG bulgusu hangisidir?","Delta dalgası","Osborn dalgası","Epsilon dalgası","U dalgası","Yaygın PR çökmesi"],
+["Primer hiperaldosteronizmde beklenen tablo hangisidir?","Hipertansiyon, hipokalemi, düşük renin","Hipotansiyon, hiperkalemi, yüksek renin","Hipertansiyon, hiperkalemi, yüksek renin","Hipotansiyon, hipokalemi, düşük renin","Normotansiyon, asidoz, yüksek renin"],
+["Cushing hastalığında fazla ACTH’nin kaynağı neresidir?","Hipofiz adenomu","Adrenal adenom","Küçük hücreli akciğer kanseri","Hipotalamik kanama","Dışarıdan steroid"],
+["Uygunsuz ADH sendromunda beklenen bulgu hangisidir?","Hiponatremi ve konsantre idrar","Hipernatremi ve dilüe idrar","Hipovolemik şok","Yüksek serum ozmolalitesi","Belirgin poliüri"],
+["Wilson hastalığında hangi laboratuvar bulgusu tipiktir?","Düşük seruloplazmin","Yüksek ferritin zorunluluğu","Düşük idrar bakırı","Yüksek alfa-1 antitripsin","Düşük karaciğer bakırı"],
+["Çölyak hastalığında ilk tercih serolojik test hangisidir?","Doku transglutaminaz IgA","Anti-CCP","ANCA","Anti-Sm","Anti-mitokondriyal antikor"],
+["Primer biliyer kolanjitte tipik antikor hangisidir?","Antimitokondriyal antikor","Anti-dsDNA","Anti-CCP","Anti-Jo-1","Anti-GBM"],
+["Multipl sklerozda BOS’ta tipik bulgu hangisidir?","Oligoklonal bantlar","Çok düşük glukoz","Yoğun nötrofili","Gram negatif diplokok","Asit dirençli basil"],
+["Turner sendromunun tipik karyotipi hangisidir?","45,X","47,XXY","47,XYY","47,XX,+21","46,XY"],
+["HELLP sendromundaki H harfi neyi ifade eder?","Hemoliz","Hipertansiyon","Hiperglisemi","Hipoksi","Hepatit"],
+["Yenidoğanda respiratuvar distres sendromunun temel nedeni hangisidir?","Sürfaktan eksikliği","Mekonyum aspirasyonu","Koanal atrezi","Demir eksikliği","Vitamin K eksikliği"],
+["Masif pulmoner embolide hipotansiyon varsa, kontrendikasyon yoksa hangi tedavi düşünülür?","Sistemik tromboliz","Yalnız aspirin","Yalnız oral demir","Beta bloker","Yalnız kompresyon çorabı"]
+);
+// AYARLAR
+const SB_URL="", SB_KEY="", APP_LINK="";
+
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const u=tg?.initDataUnsafe?.user;
+const me={id:String(u?.id||"misafir"),name:u?[u.first_name,u.last_name].filter(Boolean).join(" "):"Misafir"};
+const app=document.getElementById("app");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let best={};try{best=JSON.parse(localStorage.getItem("tip_"+me.id))||{}}catch{}
+const pct=r=>100*r.ok/r.total;
+
+async function api(path,opt={}){
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",...opt.headers}});
+  if(!r.ok)throw Error(r.status); return opt.method?null:r.json();
 }
-const u = tg?.initDataUnsafe?.user;
-if (u) document.getElementById('userSub').textContent = `${u.first_name} ${u.last_name || ''}`.trim();
+const board=async s=>SB_URL?api(`scores?section=eq.${s}&order=ok.desc,updated.asc&limit=100`):(best[s]?[{uid:me.id,name:me.name,...best[s]}]:[]);
 
-const FACULTIES = [
-  {id:'all', name:'Barcha kafedralar', meta:'Kross-fan'},
-  {id:'econ', name:'Iqtisodiyot & Ekonometrika', meta:'Makro, elastiklik'},
-  {id:'cs', name:'Algoritmlar & Tizimlar', meta:'Murakkablik, tarmoq'},
-  {id:'law', name:'Huquq & Davlat', meta:'Normativ, konstitutsiya'},
-  {id:'hist', name:'Markaziy Osiyo tarixi', meta:'Manbashunoslik'},
-  {id:'bio', name:'Tabiiy fanlar', meta:'Genetika, termodinamika'}
-];
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);
+  return()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+function mix(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-const BANK = [
-  {fac:'econ', diff:'master', q:'Markaziy bank asosiy stavkani keskin oshirsa, qisqa muddatda qaysi jarayon kuchayadi?', opts:['Kreditlash qimmatlashadi va yalpi talab soviydi','Valyuta kursi avtomatik qadrsizlanadi','Defitsit moliyalashtirish osonlashadi','Ishsizlik nolga tushadi'], a:0, exp:'Yuqori stavka tijorat banklari uchun resursni qimmatlashtiradi, investitsiya va iste’molni tormozlaydi.'},
-  {fac:'econ', diff:'olympiad', q:'Giffen tovarida narx oshganda talabning o‘sishi uchun qaysi shart bajarilishi lozim?', opts:['Daromad effekti manfiy va o‘rnini bosish effektidan ustun bo‘lishi','Elastiklik moduli 1 ga teng bo‘lishi','Qo‘shimcha tovar narxi tushishi','Marjinal foydalilik o‘zgarmasligi'], a:0, exp:'Giffen paradoksi past daromadli iste’molchida salbiy daromad effekti o‘rnini bosish effektini yengganida kuzatiladi.'},
-  {fac:'cs', diff:'bachelor', q:'Tartiblangan massivda binary search’ning eng yomon holatdagi vaqt murakkabligi qanday?', opts:['O(log n)','O(n)','O(n log n)','O(1)'], a:0, exp:'Har qadamda qidiruv sohasi ikkiga bo‘linadi, natijada log2(n) ta solishtirish yetarli.'},
-  {fac:'cs', diff:'master', q:'CAP teoremasiga ko‘ra, tarmoq bo‘linishi (Partition) yuz berganda tizim nimani tanlaydi?', opts:['Consistency yoki Availability','ACID yoki BASE','Latency yoki Throughput','Sharding yoki Replication'], a:0, exp:'Partition sodir bo‘lganda CP (izchillik) yoki AP (mavjudlik) o‘rtasida murosa qilinadi.'},
-  {fac:'law', diff:'bachelor', q:'Normativ-huquqiy hujjatlar ierarxiyasida qaysi hujjat oliy yuridik kuchga ega?', opts:['Konstitutsiya','Vazirlik buyrug‘i','Hokim qarori','Ichki reglament'], a:0, exp:'Konstitutsiya barcha qonun va qonunosti hujjatlardan ustun turadi.'},
-  {fac:'law', diff:'master', q:'“Nulla poena sine lege” tamoyili jinoyat huquqida nimani anglatadi?', opts:['Qonunda ko‘rsatilmagan qilmish uchun jazo tayinlanmasligi','Dalillar erkin baholanishi','Apellyatsiya muddati cheklanmasligi','Aybsizlik prezumpsiyasi bekor qilinishi'], a:0, exp:'“Qonunsiz jazo yo‘q” prinsipi huquqiy aniqlik va keyingi kuchga ega qonunni qo‘llamaslikni ta’minlaydi.'},
-  {fac:'hist', diff:'master', q:'IX–XII asrlar “Islom Renessansi” davrida ilmiy markazlarning rivojlanishiga eng bevosita turtki bergan omil?', opts:['Bayt ul-Hikma tarjima maktabi va qog‘oz ishlab chiqarish','Dengiz mustamlakachiligi','Temir yo‘l tarmog‘i','Bosma dastgohning kashfi'], a:0, exp:'Samarqand orqali kirgan qog‘oz texnologiyasi va tarjima harakati ilmiy merosni keng yoydi.'},
-  {fac:'bio', diff:'master', q:'CRISPR-Cas9 tizimida nishon DNKni aniqlash vazifasini qaysi komponent bajaradi?', opts:['Yo‘naltiruvchi RNK (gRNA)','DNK ligaza','RNK polimeraza II','Giston asetilaza'], a:0, exp:'gRNA protospacer ketma-ketligi orqali Cas9 endonukleazasini aniq lokusga olib boradi.'},
-  {fac:'bio', diff:'olympiad', q:'Termodinamikaning ikkinchi qonuniga ko‘ra, izolyatsiyalangan tizimda o‘z-o‘zidan boradigan jarayonlarda entropiya qanday o‘zgaradi?', opts:['Kamaymaydi (ΔS ≥ 0)','Doimo nolga teng bo‘ladi','Doimo kamayadi','Faqat bosim oshganda o‘sadi'], a:0, exp:'Qaytar jarayonda ΔS = 0, qaytarilmas jarayonda ΔS > 0 bo‘ladi.'},
-  {fac:'econ', diff:'bachelor', q:'Imkoniyatlar chegarasi egri chizig‘i (PPF) ichidagi nuqta nimani bildiradi?', opts:['Resurslardan to‘liq yoki samarali foydalanilmayotganini','Texnologik imkonsizlikni','Maksimal samaradorlikni','Inflyatsiya cho‘qqisini'], a:0, exp:'Egri chiziq ichidagi nuqta ishsizlik yoki quvvatlarning to‘liq ishlamayotganini ko‘rsatadi.'}
-];
+const L=[1,2,3,4,5,6];
+const average=()=>L.reduce((s,i)=>s+(best[i]?pct(best[i]):0),0)/6;
+const unlocked=()=>L.every(i=>best[i])&&average()>61;
 
-const KEY = 'bilimdon_pro_v1';
-const loadStats = () => JSON.parse(localStorage.getItem(KEY) || '{"elo":1200,"sessions":0,"bestAcc":0,"wrong":{}}');
-const saveStats = (s) => localStorage.setItem(KEY, JSON.stringify(s));
+function home(){
+  let h=`<h1>Tıp Yarışması</h1><svg viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M0 17H110l8-7 8 7h14l7-15 9 30 8-15h30q12-14 24 0h82"/></svg><small>Merhaba, ${esc(me.name)}. Ortalamanız: %${average().toFixed(1)}</small>`;
+  for(const i of L)h+=`<button data-s="${i}">${i}. Aşama<small>Tıp Fakültesi ${i}. sınıf, ${Math.min(40,BANK[i].length)}/40 soru${best[i]?`, en iyi %${pct(best[i]).toFixed(0)}`:""}</small></button>`;
+  h+=`<button data-s="final" ${unlocked()?"":"disabled"}>Final<small>${unlocked()?"Açık":"6 aşamayı tamamlayın; ortalama %61’in üzerinde olmalı"}</small></button><button class="main" id="duel">1’e 1 düello</button>`;
+  app.innerHTML=h;
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>start(b.dataset.s));
+  $("duel").onclick=()=>duel(Date.now().toString(36)+Math.random().toString(36).slice(2,7));
+}
 
-let cfg = {mode:'colloquium', fac:'all', diff:'master', duel:null};
-let sess = {list:[], idx:0, score:0, correct:0, times:[], usedHint:false, answered:false, timer:null, left:25, qStart:0};
+function questions(s){
+  if(s==="final"){
+    const old=L.flatMap(i=>mix(BANK[i]).slice(0,i<2?5:4));
+    return mix([...mix(BANK.final).slice(0,25),...old.slice(0,25)]);
+  }
+  if(s.startsWith("b_"))return mix([...L.flatMap(i=>BANK[i]),...BANK.battle],rng(s)).slice(0,25);
+  return mix(BANK[s]).slice(0,40);
+}
 
-const facGrid = document.getElementById('facGrid');
-FACULTIES.forEach((f,i)=>{
-  const el = document.createElement('button');
-  el.className = 'fac-card' + (i===0?' active':'');
-  el.innerHTML = `<div class="row1"><span>${f.name}</span></div><div class="meta">${f.meta}</div>`;
-  el.onclick = ()=>{
-    document.querySelectorAll('.fac-card').forEach(x=>x.classList.remove('active'));
-    el.classList.add('active'); cfg.fac = f.id;
+function duel(id){
+  const ready=APP_LINK&&SB_URL;
+  app.innerHTML=`<h2>1’e 1 düello</h2><p>Bağlantıyı rakibinize gönderin. İkiniz de aynı soruları çözeceksiniz.</p>
+  ${ready?`<button id="share">Rakibe bağlantı gönder</button>`:`<small>Rakiple yarışmak için Supabase ve APP_LINK ayarları gereklidir.</small>`}
+  <button class="main" id="go">Düelloya başla</button><button id="back">Ana sayfa</button>`;
+  if(ready)$("share").onclick=()=>{const url="https://t.me/share/url?url="+encodeURIComponent(APP_LINK+"?startapp="+id)+"&text="+encodeURIComponent("Seni tıp düellosuna davet ediyorum!");tg?tg.openTelegramLink(url):open(url)};
+  $("go").onclick=()=>start("b_"+id);
+  $("back").onclick=home;
+}
+
+async function start(s){
+  if(s.startsWith("b_")){
+    try{const rows=await board(s);
+      if(rows.some(r=>r.uid===me.id)||rows.length>=2)return result(s);
+    }catch{return fail()}
+  }
+  const qs=questions(s);let n=0,ok=0;
+  const show=()=>{
+    const [q,right,...wrong]=qs[n],opts=mix([right,...wrong]);
+    app.innerHTML=`<small>Soru ${n+1}/${qs.length}</small><h2>${esc(q)}</h2>`+
+      opts.map((o,i)=>`<button data-i="${i}">${"ABCDE"[i]}) ${esc(o)}</button>`).join("");
+    const bs=[...app.querySelectorAll("button")];
+    bs.forEach((b,i)=>b.onclick=()=>{
+      bs.forEach((x,j)=>{x.onclick=null;if(opts[j]===right){x.className="ok";x.append(" ✓")}});
+      if(opts[i]===right)ok++;else{b.className="no";b.append(" ✗")}
+      setTimeout(()=>++n<qs.length?show():finish(s,ok,qs.length),1100);
+    });
   };
-  facGrid.appendChild(el);
-});
-
-const modeHintMap = {colloquium:'Kollokvium · 6 savol', exam:'Imtihon · 10 savol', duel:'1v1 Duel · 6 savol'};
-document.querySelectorAll('.mode-btn').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); cfg.mode = b.dataset.mode;
-  document.getElementById('modeHint').textContent = modeHintMap[cfg.mode];
-});
-document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#diffSeg button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); cfg.diff = b.dataset.diff;
-});
-
-const qDuel = new URLSearchParams(location.search).get('duel');
-if (qDuel) {
-  const [who, pts, fac] = qDuel.split(':');
-  cfg.duel = {who: decodeURIComponent(who||'Raqib'), pts: Number(pts)||0};
-  if (fac && FACULTIES.some(x=>x.id===fac)) cfg.fac = fac;
-  document.getElementById('duelBanner').textContent = `Faol chaqiruv: ${cfg.duel.who} (${cfg.duel.pts} ball) bilan bellashuv.`;
+  show();
 }
 
-function renderHeaderStats(){
-  const s = loadStats();
-  document.getElementById('ratingPill').textContent = `ELO ${s.elo}`;
-  document.getElementById('stElo').textContent = s.elo;
-  document.getElementById('stSessions').textContent = s.sessions;
-  document.getElementById('stBest').textContent = s.bestAcc + '%';
-  const entries = Object.entries(s.wrong || {});
-  if (!entries.length) {
-    document.getElementById('stWeak').textContent = 'Hozircha zaif yo‘nalish aniqlanmagan — kamida bitta sessiya yakunlang.';
-  } else {
-    entries.sort((a,b)=>b[1]-a[1]);
-    const name = FACULTIES.find(f=>f.id===entries[0][0])?.name || entries[0][0];
-    document.getElementById('stWeak').textContent = `Eng ko‘p xato qilingan kafedra: ${name} (${entries[0][1]} ta).`;
-  }
-}
-renderHeaderStats();
-
-function startSession(){
-  const targetLen = cfg.mode === 'exam' ? 10 : 6;
-  let pool = BANK.filter(x => cfg.fac === 'all' || x.fac === cfg.fac);
-  const diffPool = pool.filter(x => x.diff === cfg.diff);
-  const merged = [...diffPool, ...pool.filter(x => x.diff !== cfg.diff)];
-  sess = {list:merged.slice(0, Math.min(targetLen, merged.length)), idx:0, score:0, correct:0, times:[], usedHint:false, answered:false, timer:null, left:25, qStart:0};
-  document.getElementById('hintBtn').disabled = false;
-  showView('viewQuiz');
-  renderQuestion();
+async function finish(s,ok,total){
+  const res={ok,total};
+  if(!best[s]||pct(res)>pct(best[s])){best[s]=res;try{localStorage.setItem("tip_"+me.id,JSON.stringify(best))}catch{}}
+  let warn="";
+  if(SB_URL&&u){try{
+    const old=(await api(`scores?section=eq.${s}&uid=eq.${me.id}`))[0];
+    if(!old||ok>old.ok)await api("scores?on_conflict=section,uid",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({section:s,uid:me.id,name:me.name,ok,total,updated:new Date().toISOString()})});
+  }catch{warn="Sonuç sunucuya kaydedilemedi."}}
+  result(s,res,warn);
 }
 
-function renderQuestion(){
-  clearInterval(sess.timer);
-  sess.answered = false;
-  const item = sess.list[sess.idx];
-  const facName = FACULTIES.find(f=>f.id===item.fac)?.name || item.fac;
-  document.getElementById('qIndex').textContent = `${sess.idx+1}/${sess.list.length}`;
-  document.getElementById('qBar').style.width = `${(sess.idx/sess.list.length)*100}%`;
-  document.getElementById('qFac').textContent = facName;
-  document.getElementById('qDiff').textContent = item.diff;
-  document.getElementById('qScore').textContent = `${sess.score} pts`;
-  document.getElementById('qText').textContent = item.q;
-  document.getElementById('qExplain').classList.add('hide');
-  document.getElementById('nextBtn').classList.add('hide');
-
-  const box = document.getElementById('qOpts');
-  box.innerHTML = '';
-  const keys = ['A','B','C','D'];
-  item.opts.forEach((opt, i)=>{
-    const btn = document.createElement('button');
-    btn.className = 'opt';
-    btn.innerHTML = `<span class="key mono">${keys[i]}</span><span>${opt}</span>`;
-    btn.onclick = ()=>submitAnswer(i);
-    box.appendChild(btn);
-  });
-
-  sess.left = cfg.mode === 'exam' ? 20 : 25;
-  sess.qStart = performance.now();
-  tickTimer();
-  sess.timer = setInterval(()=>{
-    sess.left--;
-    tickTimer();
-    if (sess.left <= 0) { clearInterval(sess.timer); submitAnswer(-1); }
-  }, 1000);
+async function result(s,res,warn=""){
+  let rows=[];try{rows=await board(s)}catch{warn="Sıralama yüklenemedi."}
+  if(s.startsWith("b_"))rows=rows.slice(0,2);
+  app.innerHTML=`<h2>Sonuçlar</h2>${res?`<p>Doğru: <b>${res.ok}</b><br>Yanlış: <b>${res.total-res.ok}</b><br>Başarı: <b>%${pct(res).toFixed(1)}</b></p>`:""}<small>${warn}${SB_URL?"":" Ortak sıralama kapalı: yalnızca bu cihazdaki sonuç gösteriliyor."}</small>
+  <table>${rows.map((r,i)=>`<tr class="${r.uid===me.id?"me":""}"><td>${i+1}.</td><td>${esc(r.name)}</td><td>${Number(r.ok)}/${Number(r.total)}</td></tr>`).join("")}</table>
+  ${s.startsWith("b_")?`<button id="re">Sonucu yenile</button>`:""}<button class="main" id="back">Ana sayfa</button>`;
+  $("back").onclick=home;
+  if($("re"))$("re").onclick=()=>result(s,res);
 }
+function fail(){app.innerHTML=`<p>Bağlantı kurulamadı. Uygulamayı yeniden açın.</p><button id="back">Ana sayfa</button>`;$("back").onclick=home}
 
-function tickTimer(){
-  document.getElementById('qTimer').textContent = `${sess.left}s`;
-}
-
-function submitAnswer(idx){
-  if (sess.answered) return;
-  sess.answered = true;
-  clearInterval(sess.timer);
-  const elapsed = Math.max(1, Math.round((performance.now() - sess.qStart)/1000));
-  sess.times.push(elapsed);
-
-  const item = sess.list[sess.idx];
-  const opts = [...document.querySelectorAll('#qOpts .opt')];
-  opts.forEach(o=>o.disabled = true);
-
-  const s = loadStats();
-  if (idx === item.a) {
-    sess.correct++;
-    sess.score += 100 + sess.left * 4;
-    opts[idx]?.classList.add('ok');
-  } else {
-    opts[idx]?.classList.add('bad');
-    opts[item.a]?.classList.add('ok');
-    s.wrong[item.fac] = (s.wrong[item.fac] || 0) + 1;
-    saveStats(s);
-  }
-
-  document.getElementById('qScore').textContent = `${sess.score} pts`;
-  const exp = document.getElementById('qExplain');
-  exp.textContent = `Izoh: ${item.exp}`;
-  exp.classList.remove('hide');
-  const nextBtn = document.getElementById('nextBtn');
-  nextBtn.textContent = sess.idx + 1 < sess.list.length ? 'Keyingi savol' : 'Hisobotni ko‘rish';
-  nextBtn.classList.remove('hide');
-}
-
-document.getElementById('hintBtn').onclick = ()=>{
-  if (sess.usedHint || sess.answered) return;
-  sess.usedHint = true;
-  document.getElementById('hintBtn').disabled = true;
-  const item = sess.list[sess.idx];
-  const opts = [...document.querySelectorAll('#qOpts .opt')];
-  let hidden = 0;
-  opts.forEach((o,i)=>{ if (i!==item.a && hidden<2){ o.style.opacity='.22'; o.disabled=true; hidden++; } });
-};
-
-document.getElementById('nextBtn').onclick = ()=>{
-  sess.idx++;
-  if (sess.idx < sess.list.length) renderQuestion();
-  else finishSession();
-};
-
-function finishSession(){
-  const acc = Math.round((sess.correct / Math.max(1, sess.list.length)) * 100);
-  const avg = (sess.times.reduce((a,b)=>a+b,0) / Math.max(1, sess.times.length)).toFixed(1);
-  const s = loadStats();
-  const delta = acc >= 70 ? 18 : acc >= 40 ? 6 : -10;
-  s.elo = Math.max(800, s.elo + delta);
-  s.sessions += 1;
-  s.bestAcc = Math.max(s.bestAcc, acc);
-  saveStats(s);
-  renderHeaderStats();
-
-  document.getElementById('kpiAcc').textContent = acc + '%';
-  document.getElementById('kpiPts').textContent = sess.score;
-  document.getElementById('kpiAvg').textContent = avg + 's';
-  document.getElementById('resTitle').textContent = `ELO ${delta>=0?'+':''}${delta} · Yakunlandi`;
-
-  let duelText = '';
-  if (cfg.duel) {
-    duelText = sess.score >= cfg.duel.pts
-      ? `Siz ${cfg.duel.who} (${cfg.duel.pts} ball) natijasidan ustun keldingiz.`
-      : `${cfg.duel.who} (${cfg.duel.pts} ball) hozircha oldinda.`;
-  }
-  document.getElementById('resDuel').textContent = duelText;
-
-  const who = encodeURIComponent(u?.first_name || 'Talaba');
-  const link = `${location.origin}${location.pathname}?duel=${who}:${sess.score}:${cfg.fac}`;
-  document.getElementById('duelLink').textContent = link;
-  document.getElementById('copyDuelBtn').onclick = ()=>navigator.clipboard?.writeText(link);
-  showView('viewResult');
-}
-
-function showView(id){
-  ['viewHome','viewQuiz','viewResult','viewStats'].forEach(v=>document.getElementById(v).classList.toggle('hide', v!==id));
-}
-
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  if (b.dataset.tab === 'home') showView('viewHome');
-  if (b.dataset.tab === 'stats') { renderHeaderStats(); showView('viewStats'); }
-  if (b.dataset.tab === 'reset') { localStorage.removeItem(KEY); renderHeaderStats(); showView('viewHome'); }
-});
-
-document.getElementById('startBtn').onclick = startSession;
-document.getElementById('abortBtn').onclick = finishSession;
-document.getElementById('retryBtn').onclick = startSession;
-</script>
-</body>
-</html>
+const p=tg?.initDataUnsafe?.start_param;
+p&&/^[a-z0-9]+$/.test(p)?start("b_"+p):home();
+</script></body></html>
