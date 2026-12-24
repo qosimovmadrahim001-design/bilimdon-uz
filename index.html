@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BILIMDON_UZ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:25px 16px;
+ font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(145deg,#080d24,#171044,#071b35);
+}
+.app{max-width:480px;margin:auto}
+header{text-align:center;padding:25px 10px}
+.logo{font-size:55px}
+h1{font-size:30px;margin:10px 0;color:#f8c94a}
+.sub{color:#b9c3e8}
+.panel{
+ background:#ffffff10;border:1px solid #ffffff25;
+ border-radius:22px;padding:22px;margin-top:15px;
+ box-shadow:0 12px 35px #0005;
+}
+button{
+ width:100%;padding:16px;margin-top:12px;
+ border:0;border-radius:14px;font-size:16px;
+ font-weight:bold;color:white;
+ background:linear-gradient(100deg,#356bff,#853cf5);
+ cursor:pointer;
+}
+button.answer{
+ background:#ffffff12;border:1px solid #ffffff35;
+ text-align:left;
+}
+button.answer:disabled{opacity:.8}
+button.correct{background:#168b60}
+button.wrong{background:#b83d54}
+button:disabled{cursor:default}
+.hidden{display:none}
+.top{display:flex;justify-content:space-between;color:#d6dafa}
+.bar{height:9px;background:#ffffff20;border-radius:10px;margin:18px 0}
+.fill{height:100%;width:100%;background:#f8c94a;border-radius:10px;transition:width 1s}
+.question{font-size:21px;line-height:1.5;margin:25px 0}
+#result{text-align:center}
+.big{font-size:45px;color:#f8c94a;font-weight:bold}
+footer{text-align:center;color:#929cbd;font-size:12px;margin:25px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">🧠</div>
+ <h1>BILIMDON_UZ</h1>
+ <div class="sub">Bilimingizni sinab ko‘ring!</div>
+</header>
+
+<section id="home" class="panel">
+ <h2>🏆 Zakovat maydoniga xush kelibsiz!</h2>
+ <p class="sub">10 ta savol, 15 soniya va har to‘g‘ri javob uchun 10 ball.</p>
+ <button onclick="startGame()">🎮 O‘YINNI BOSHLASH</button>
+</section>
+
+<section id="game" class="panel hidden">
+ <div class="top">
+  <span id="number">Savol 1/10</span>
+  <span>⏱️ <b id="time">15</b> soniya</span>
+ </div>
+ <div class="bar"><div id="fill" class="fill"></div></div>
+ <div class="question" id="question"></div>
+ <div id="answers"></div>
+ <p class="sub" id="feedback"></p>
+ <p>⭐ Ball: <b id="score">0</b></p>
+</section>
+
+<section id="result" class="panel hidden">
+ <div style="font-size:50px">🏆</div>
+ <h2>O‘yin yakunlandi!</h2>
+ <p class="sub">Sizning natijangiz:</p>
+ <div class="big" id="finalScore">0</div>
+ <p id="message"></p>
+ <button onclick="startGame()">🔄 QAYTA O‘YNASH</button>
+ <button onclick="goHome()" style="background:#ffffff20">BOSH SAHIFA</button>
+</section>
+
+<footer>BILIMDON_UZ © 2026 | Bilim — eng katta boylik!</footer>
+</div>
+
+<script>
+const questions=[
+{q:"O‘zbekiston poytaxti qaysi shahar?",a:["Samarqand","Toshkent","Buxoro","Xiva"],c:1},
+{q:"Inson tanasida nechta yurak bor?",a:["1 ta","2 ta","3 ta","4 ta"],c:0},
+{q:"Quyosh qaysi tomondan chiqadi?",a:["G‘arb","Shimol","Sharq","Janub"],c:2},
+{q:"Suvning kimyoviy formulasi nima?",a:["CO2","H2O","O2","NaCl"],c:1},
+{q:"Yerning tabiiy yo‘ldoshi nima?",a:["Mars","Quyosh","Oy","Venera"],c:2},
+{q:"Bir haftada necha kun bor?",a:["5","6","7","8"],c:2},
+{q:"Dunyodagi eng katta okean qaysi?",a:["Atlantika","Hind","Tinch","Shimoliy Muz"],c:2},
+{q:"O‘zbekiston mustaqilligi qaysi yilda e’lon qilingan?",a:["1990","1991","1992","1993"],c:1},
+{q:"Kattalarda odatda nechta doimiy tish bo‘ladi?",a:["28","30","32","36"],c:2},
+{q:"Kompyuterning asosiy hisoblash qurilmasi nima?",a:["Monitor","Protsessor","Klaviatura","Sichqoncha"],c:1}
+];
+let list=[],index=0,score=0,time=15,timer=null,locked=false;
+const $=id=>document.getElementById(id);
+
+function startGame(){
+ clearInterval(timer);
+ list=[...questions].sort(()=>Math.random()-.5);
+ index=0;score=0;
+ $("score").textContent=score;
+ $("home").classList.add("hidden");
+ $("result").classList.add("hidden");
+ $("game").classList.remove("hidden");
+ showQuestion();
+}
+function showQuestion(){
+ locked=false;time=15;
+ let q=list[index];
+ $("number").textContent=`Savol ${index+1}/10`;
+ $("time").textContent=time;
+ $("fill").style.width="100%";
+ $("question").textContent=q.q;
+ $("feedback").textContent="";
+ $("answers").innerHTML="";
+ q.a.forEach((answer,i)=>{
+  let b=document.createElement("button");
+  b.className="answer";
+  b.textContent=String.fromCharCode(65+i)+". "+answer;
+  b.onclick=()=>choose(i,b);
+  $("answers").appendChild(b);
+ });
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  time--;
+  $("time").textContent=time;
+  $("fill").style.width=(time/15*100)+"%";
+  if(time<=0){clearInterval(timer);choose(-1,null)}
+ },1000);
+}
+function choose(i,button){
+ if(locked)return;
+ locked=true;clearInterval(timer);
+ let q=list[index];
+ let buttons=$("answers").querySelectorAll("button");
+ buttons.forEach((b,j)=>{
+  b.disabled=true;
+  if(j===q.c)b.classList.add("correct");
+ });
+ if(i===q.c){
+  score+=10;
+  $("feedback").textContent="✅ To‘g‘ri javob! +10 ball";
+ }else{
+  if(button)button.classList.add("wrong");
+  $("feedback").textContent="❌ Noto‘g‘ri javob!";
+ }
+ $("score").textContent=score;
+ setTimeout(()=>{
+  index++;
+  if(index<list.length)showQuestion();
+  else finish();
+ },1100);
+}
+function finish(){
+ $("game").classList.add("hidden");
+ $("result").classList.remove("hidden");
+ $("finalScore").textContent=score+"/100";
+ $("message").textContent=score>=80?"Ajoyib! Siz haqiqiy bilimdonsiz! 🥇":score>=50?"Yaxshi natija! Davom eting! 🥈":"Yana urinib ko‘ring! Siz uddalaysiz! 💪";
+}
+function goHome(){
+ $("result").classList.add("hidden");
+ $("home").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
