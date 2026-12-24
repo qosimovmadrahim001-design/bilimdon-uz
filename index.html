@@ -1,174 +1,254 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BILIMDON_UZ</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;padding:25px 16px;
- font-family:Arial,sans-serif;color:white;
- background:linear-gradient(145deg,#080d24,#171044,#071b35);
-}
-.app{max-width:480px;margin:auto}
-header{text-align:center;padding:25px 10px}
-.logo{font-size:55px}
-h1{font-size:30px;margin:10px 0;color:#f8c94a}
-.sub{color:#b9c3e8}
-.panel{
- background:#ffffff10;border:1px solid #ffffff25;
- border-radius:22px;padding:22px;margin-top:15px;
- box-shadow:0 12px 35px #0005;
-}
-button{
- width:100%;padding:16px;margin-top:12px;
- border:0;border-radius:14px;font-size:16px;
- font-weight:bold;color:white;
- background:linear-gradient(100deg,#356bff,#853cf5);
- cursor:pointer;
-}
-button.answer{
- background:#ffffff12;border:1px solid #ffffff35;
- text-align:left;
-}
-button.answer:disabled{opacity:.8}
-button.correct{background:#168b60}
-button.wrong{background:#b83d54}
-button:disabled{cursor:default}
-.hidden{display:none}
-.top{display:flex;justify-content:space-between;color:#d6dafa}
-.bar{height:9px;background:#ffffff20;border-radius:10px;margin:18px 0}
-.fill{height:100%;width:100%;background:#f8c94a;border-radius:10px;transition:width 1s}
-.question{font-size:21px;line-height:1.5;margin:25px 0}
-#result{text-align:center}
-.big{font-size:45px;color:#f8c94a;font-weight:bold}
-footer{text-align:center;color:#929cbd;font-size:12px;margin:25px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BILIMDON_UZ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#22c55e;--accent2:#38bdf8;--danger:#ef4444}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:16px}
+    .app{max-width:540px;margin:0 auto}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+    .badge{background:var(--card);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}
+    .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+    h1{margin:0 0 6px;font-size:22px} p{margin:0;color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    button{width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;background:#334155;color:var(--text)}
+    button.primary{background:var(--accent);color:#052e16}
+    button.secondary{background:var(--accent2);color:#082f49}
+    button.active{outline:2px solid var(--accent2)}
+    button.ok{background:var(--accent);color:#052e16}
+    button.bad{background:var(--danger);color:#fff}
+    .row{display:flex;gap:8px;margin-top:10px}
+    .bar{height:8px;background:#334155;border-radius:999px;overflow:hidden;margin:10px 0}
+    .bar>div{height:100%;background:var(--accent2);transition:width .25s}
+    .hide{display:none}
+    .muted{color:var(--muted);font-size:13px}
+    .share{word-break:break-all;background:#0f172a;padding:10px;border-radius:10px;font-size:12px;margin-top:8px}
+  </style>
 </head>
 <body>
 <div class="app">
-<header>
- <div class="logo">🧠</div>
- <h1>BILIMDON_UZ</h1>
- <div class="sub">Bilimingizni sinab ko‘ring!</div>
-</header>
+  <div class="top">
+    <div class="badge" id="userBadge">Mehmon</div>
+    <div class="badge" id="bestBadge">Rekord: 0</div>
+  </div>
 
-<section id="home" class="panel">
- <h2>🏆 Zakovat maydoniga xush kelibsiz!</h2>
- <p class="sub">10 ta savol, 15 soniya va har to‘g‘ri javob uchun 10 ball.</p>
- <button onclick="startGame()">🎮 O‘YINNI BOSHLASH</button>
-</section>
+  <div class="card" id="menuScreen">
+    <h1>BILIMDON_UZ</h1>
+    <p>Kategoriya, daraja va bellashuv rejimini tanlang.</p>
 
-<section id="game" class="panel hidden">
- <div class="top">
-  <span id="number">Savol 1/10</span>
-  <span>⏱️ <b id="time">15</b> soniya</span>
- </div>
- <div class="bar"><div id="fill" class="fill"></div></div>
- <div class="question" id="question"></div>
- <div id="answers"></div>
- <p class="sub" id="feedback"></p>
- <p>⭐ Ball: <b id="score">0</b></p>
-</section>
+    <div class="row" style="margin-top:12px">
+      <button class="active" data-mode="classic">10 savol</button>
+      <button data-mode="daily">Kunlik</button>
+      <button data-mode="duel" id="duelBtn">1v1 Bellashuv</button>
+    </div>
 
-<section id="result" class="panel hidden">
- <div style="font-size:50px">🏆</div>
- <h2>O‘yin yakunlandi!</h2>
- <p class="sub">Sizning natijangiz:</p>
- <div class="big" id="finalScore">0</div>
- <p id="message"></p>
- <button onclick="startGame()">🔄 QAYTA O‘YNASH</button>
- <button onclick="goHome()" style="background:#ffffff20">BOSH SAHIFA</button>
-</section>
+    <div class="grid" id="catGrid"></div>
 
-<footer>BILIMDON_UZ © 2026 | Bilim — eng katta boylik!</footer>
+    <div class="row">
+      <button data-diff="easy">Oson</button>
+      <button class="active" data-diff="medium">O‘rta</button>
+      <button data-diff="hard">Qiyin</button>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="startBtn">Boshlash</button>
+    </div>
+    <p class="muted" id="duelInfo" style="margin-top:8px"></p>
+  </div>
+
+  <div class="card hide" id="gameScreen">
+    <div class="top" style="margin-bottom:4px">
+      <span class="badge" id="qCounter">1 / 5</span>
+      <span class="badge" id="timerBadge">15s</span>
+      <span class="badge" id="scoreBadge">Ball: 0</span>
+    </div>
+    <div class="bar"><div id="timeBar" style="width:100%"></div></div>
+    <h2 id="qText" style="font-size:18px;margin:8px 0 12px"></h2>
+    <div class="grid" style="grid-template-columns:1fr" id="optsBox"></div>
+    <div class="row">
+      <button id="fiftyBtn">50/50 (1)</button>
+      <button id="quitBtn">Chiqish</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="resultScreen">
+    <h2>Natija</h2>
+    <p id="summaryText" style="margin:8px 0"></p>
+    <div class="share" id="challengeBox"></div>
+    <div class="row">
+      <button class="secondary" id="copyBtn">Bellashuv havolasini nusxalash</button>
+      <button class="primary" id="homeBtn">Bosh menyu</button>
+    </div>
+  </div>
 </div>
 
 <script>
-const questions=[
-{q:"O‘zbekiston poytaxti qaysi shahar?",a:["Samarqand","Toshkent","Buxoro","Xiva"],c:1},
-{q:"Inson tanasida nechta yurak bor?",a:["1 ta","2 ta","3 ta","4 ta"],c:0},
-{q:"Quyosh qaysi tomondan chiqadi?",a:["G‘arb","Shimol","Sharq","Janub"],c:2},
-{q:"Suvning kimyoviy formulasi nima?",a:["CO2","H2O","O2","NaCl"],c:1},
-{q:"Yerning tabiiy yo‘ldoshi nima?",a:["Mars","Quyosh","Oy","Venera"],c:2},
-{q:"Bir haftada necha kun bor?",a:["5","6","7","8"],c:2},
-{q:"Dunyodagi eng katta okean qaysi?",a:["Atlantika","Hind","Tinch","Shimoliy Muz"],c:2},
-{q:"O‘zbekiston mustaqilligi qaysi yilda e’lon qilingan?",a:["1990","1991","1992","1993"],c:1},
-{q:"Kattalarda odatda nechta doimiy tish bo‘ladi?",a:["28","30","32","36"],c:2},
-{q:"Kompyuterning asosiy hisoblash qurilmasi nima?",a:["Monitor","Protsessor","Klaviatura","Sichqoncha"],c:1}
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const u = tg?.initDataUnsafe?.user;
+document.getElementById('userBadge').textContent = u ? (u.first_name + (u.username ? ` (@${u.username})` : '')) : 'Mehmon';
+
+const BANK = [
+  {cat:'Tarix', diff:'easy', q:'Amir Temur davlatining poytaxti qaysi shahar bo‘lgan?', opts:['Samarqand','Buxoro','Xiva','Toshkent'], a:0},
+  {cat:'Tarix', diff:'medium', q:'“Boburnoma” asari muallifi kim?', opts:['Alisher Navoiy','Zahiriddin Muhammad Bobur','Ogahiy','Mashrab'], a:1},
+  {cat:'Tarix', diff:'hard', q:'Spitamen qaysi qadimgi viloyatda qo‘zg‘olonga boshchilik qilgan?', opts:['Xorazm','So‘g‘d','Farg‘ona','Marg‘iyona'], a:1},
+  {cat:'Geografiya', diff:'easy', q:'O‘zbekistonning eng uzun daryosi qaysi?', opts:['Chirchiq','Zarafshon','Amudaryo','Sirdaryo'], a:2},
+  {cat:'Geografiya', diff:'medium', q:'Dunyodagi eng chuqur ko‘l qaysi?', opts:['Tanganika','Baykal','Kaspiy','Viktoriya'], a:1},
+  {cat:'Geografiya', diff:'hard', q:'Qaysi davlat ikki qit’ada joylashmagan?', opts:['Turkiya','Misr','Rossiya','Qozog‘iston'], a:3},
+  {cat:'Fan', diff:'easy', q:'Suvning kimyoviy formulasi nima?', opts:['CO2','H2O','NaCl','O2'], a:1},
+  {cat:'Fan', diff:'medium', q:'Yorug‘lik vakuumda taxminan qanday tezlikda tarqaladi?', opts:['300 000 km/s','30 000 km/s','150 000 km/s','3 000 km/s'], a:0},
+  {cat:'Fan', diff:'hard', q:'Inson DNKsida adenin qaysi asos bilan juftlashadi?', opts:['Guanin','Sitozin','Timin','Urasil'], a:2},
+  {cat:'Texnologiya', diff:'easy', q:'HTML nimaning qisqartmasi?', opts:['HyperText Markup Language','High Transfer Mail Link','Home Tool Markup Logic','Hyperlink Text Mode'], a:0},
+  {cat:'Texnologiya', diff:'medium', q:'Git’da o‘zgarishlarni masofaviy repozitoriyga yuborish buyrug‘i?', opts:['git pull','git push','git clone','git status'], a:1},
+  {cat:'Texnologiya', diff:'hard', q:'HTTPS ulanishida sertifikatlar qaysi protokolga tayanadi?', opts:['FTP','TLS/SSL','SMTP','Telnet'], a:1}
 ];
-let list=[],index=0,score=0,time=15,timer=null,locked=false;
-const $=id=>document.getElementById(id);
+
+const CATS = ['Barchasi','Tarix','Geografiya','Fan','Texnologiya'];
+let state = {mode:'classic', cat:'Barchasi', diff:'medium', score:0, idx:0, list:[], timer:null, left:15, fiftyUsed:false, duelTarget:null};
+
+const bestKey = 'bilimdon_best_v1';
+const updateBest = () => document.getElementById('bestBadge').textContent = 'Rekord: ' + (localStorage.getItem(bestKey) || 0);
+updateBest();
+
+const catGrid = document.getElementById('catGrid');
+CATS.forEach((c,i)=>{
+  const b = document.createElement('button');
+  b.textContent = c;
+  if(i===0) b.classList.add('active');
+  b.onclick = ()=>{
+    document.querySelectorAll('#catGrid button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    state.cat = c;
+  };
+  catGrid.appendChild(b);
+});
+
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  state.mode = b.dataset.mode;
+});
+document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-diff]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  state.diff = b.dataset.diff;
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get('duel')) {
+  const [who, pts, cat] = params.get('duel').split(':');
+  state.duelTarget = {who: decodeURIComponent(who||'Do‘st'), pts: Number(pts)||0};
+  if (cat && CATS.includes(cat)) state.cat = cat;
+  document.getElementById('duelInfo').textContent = `Bellashuv: ${state.duelTarget.who} sizga ${state.duelTarget.pts} ball bilan chaqiruv yuborgan!`;
+}
+
+function pickQuestions(){
+  let pool = BANK.filter(x => (state.cat==='Barchasi' || x.cat===state.cat));
+  if (state.mode === 'daily') {
+    const day = new Date().toISOString().slice(0,10).split('-').reduce((a,b)=>a+Number(b),0);
+    pool = [...pool].sort((a,b)=>((a.q.length+day)%7)-((b.q.length+day)%7));
+    return pool.slice(0,5);
+  }
+  const byDiff = pool.filter(x=>x.diff===state.diff);
+  const src = byDiff.length >= 4 ? byDiff : pool;
+  return [...src].sort(()=>Math.random()-0.5).slice(0, Math.min(6, src.length));
+}
 
 function startGame(){
- clearInterval(timer);
- list=[...questions].sort(()=>Math.random()-.5);
- index=0;score=0;
- $("score").textContent=score;
- $("home").classList.add("hidden");
- $("result").classList.add("hidden");
- $("game").classList.remove("hidden");
- showQuestion();
+  state.list = pickQuestions();
+  state.idx = 0; state.score = 0; state.fiftyUsed = false;
+  document.getElementById('fiftyBtn').disabled = false;
+  show('gameScreen');
+  renderQ();
 }
-function showQuestion(){
- locked=false;time=15;
- let q=list[index];
- $("number").textContent=`Savol ${index+1}/10`;
- $("time").textContent=time;
- $("fill").style.width="100%";
- $("question").textContent=q.q;
- $("feedback").textContent="";
- $("answers").innerHTML="";
- q.a.forEach((answer,i)=>{
-  let b=document.createElement("button");
-  b.className="answer";
-  b.textContent=String.fromCharCode(65+i)+". "+answer;
-  b.onclick=()=>choose(i,b);
-  $("answers").appendChild(b);
- });
- clearInterval(timer);
- timer=setInterval(()=>{
-  time--;
-  $("time").textContent=time;
-  $("fill").style.width=(time/15*100)+"%";
-  if(time<=0){clearInterval(timer);choose(-1,null)}
- },1000);
+
+function renderQ(){
+  clearInterval(state.timer);
+  const item = state.list[state.idx];
+  document.getElementById('qCounter').textContent = `${state.idx+1} / ${state.list.length}`;
+  document.getElementById('scoreBadge').textContent = `Ball: ${state.score}`;
+  document.getElementById('qText').textContent = `[${item.cat}] ${item.q}`;
+  const box = document.getElementById('optsBox');
+  box.innerHTML = '';
+  item.opts.forEach((opt, i)=>{
+    const btn = document.createElement('button');
+    btn.textContent = opt;
+    btn.onclick = ()=>answer(i, btn);
+    box.appendChild(btn);
+  });
+  state.left = 15;
+  updateTimer();
+  state.timer = setInterval(()=>{
+    state.left--;
+    updateTimer();
+    if(state.left<=0){ clearInterval(state.timer); answer(-1, null); }
+  },1000);
 }
-function choose(i,button){
- if(locked)return;
- locked=true;clearInterval(timer);
- let q=list[index];
- let buttons=$("answers").querySelectorAll("button");
- buttons.forEach((b,j)=>{
-  b.disabled=true;
-  if(j===q.c)b.classList.add("correct");
- });
- if(i===q.c){
-  score+=10;
-  $("feedback").textContent="✅ To‘g‘ri javob! +10 ball";
- }else{
-  if(button)button.classList.add("wrong");
-  $("feedback").textContent="❌ Noto‘g‘ri javob!";
- }
- $("score").textContent=score;
- setTimeout(()=>{
-  index++;
-  if(index<list.length)showQuestion();
-  else finish();
- },1100);
+
+function updateTimer(){
+  document.getElementById('timerBadge').textContent = state.left + 's';
+  document.getElementById('timeBar').style.width = (state.left/15*100) + '%';
 }
-function finish(){
- $("game").classList.add("hidden");
- $("result").classList.remove("hidden");
- $("finalScore").textContent=score+"/100";
- $("message").textContent=score>=80?"Ajoyib! Siz haqiqiy bilimdonsiz! 🥇":score>=50?"Yaxshi natija! Davom eting! 🥈":"Yana urinib ko‘ring! Siz uddalaysiz! 💪";
+
+function answer(i, btn){
+  clearInterval(state.timer);
+  const item = state.list[state.idx];
+  const buttons = [...document.querySelectorAll('#optsBox button')];
+  buttons.forEach(b=>b.disabled=true);
+  if(i === item.a){
+    state.score += 10 + state.left;
+    if(btn) btn.classList.add('ok');
+  } else {
+    if(btn) btn.classList.add('bad');
+    buttons[item.a]?.classList.add('ok');
+  }
+  setTimeout(()=>{
+    state.idx++;
+    if(state.idx < state.list.length) renderQ();
+    else finishGame();
+  }, 750);
 }
-function goHome(){
- $("result").classList.add("hidden");
- $("home").classList.remove("hidden");
+
+document.getElementById('fiftyBtn').onclick = ()=>{
+  if(state.fiftyUsed) return;
+  state.fiftyUsed = true;
+  document.getElementById('fiftyBtn').disabled = true;
+  const item = state.list[state.idx];
+  const buttons = [...document.querySelectorAll('#optsBox button')];
+  let removed = 0;
+  buttons.forEach((b,i)=>{
+    if(i!==item.a && removed<2){ b.style.visibility='hidden'; removed++; }
+  });
+};
+
+function finishGame(){
+  const prev = Number(localStorage.getItem(bestKey)||0);
+  if(state.score > prev) localStorage.setItem(bestKey, state.score);
+  updateBest();
+
+  const who = encodeURIComponent(u?.first_name || 'Oyinchi');
+  const link = `${location.origin}${location.pathname}?duel=${who}:${state.score}:${encodeURIComponent(state.cat)}`;
+  let duelLine = '';
+  if(state.duelTarget){
+    duelLine = state.score > state.duelTarget.pts
+      ? ` Siz ${state.duelTarget.who} (${state.duelTarget.pts}) ni yutdingiz!`
+      : ` ${state.duelTarget.who} (${state.duelTarget.pts}) oldinda.`;
+  }
+  document.getElementById('summaryText').textContent = `Siz ${state.score} ball to‘pladingiz.${duelLine}`;
+  document.getElementById('challengeBox').textContent = link;
+  document.getElementById('copyBtn').onclick = ()=>navigator.clipboard?.writeText(link);
+  show('resultScreen');
 }
+
+function show(id){
+  ['menuScreen','gameScreen','resultScreen'].forEach(s=>document.getElementById(s).classList.toggle('hide', s!==id));
+}
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('quitBtn').onclick = ()=>show('menuScreen');
+document.getElementById('homeBtn').onclick = ()=>show('menuScreen');
 </script>
 </body>
 </html>
